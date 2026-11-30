@@ -129,7 +129,6 @@ namespace Sce::Pss::Core::Graphics {
 			return PSM_ERROR_COMMON_INVALID_OPERATION;
 		}
 
-
 		if (PixelBuffer::IsFormatDxt(format)) {
 			UNIMPLEMENTED_MSG("SetPixels, format > PixelFormat::Dxt1");
 			// TODO: cleanup this if statement

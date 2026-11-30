@@ -120,7 +120,7 @@ namespace Sce::Pss::Core::Graphics {
 		switch (format) {
 			default:
 			case VertexFormat::None:
-				return 0x0;
+				break;
 			case VertexFormat::Float:
 			case VertexFormat::Float2:
 			case VertexFormat::Float3:
@@ -172,6 +172,7 @@ namespace Sce::Pss::Core::Graphics {
 			case VertexFormat::UByte4N:
 				return sizeof(ubyte);
 		}
+		UNREACHABLE();
 	}
 	ElementType VertexBuffer::GetFormatElementType(VertexFormat format) {
 		switch (format) {

@@ -350,19 +350,19 @@ namespace Sce::Pss::Core::Graphics {
 
 			int idx = FindAttribute(normalizedName);
 			if (idx >= 0) {
-				Attributes[idx].Index = idx;
-				Attributes[idx].Binding = -1;
-				Attributes[idx].Location = glGetAttribLocation(this->GLHandle, name);
-				Attributes[idx].Size = size;
+				this->Attributes[idx].Index = idx;
+				this->Attributes[idx].Binding = -1;
+				this->Attributes[idx].Location = glGetAttribLocation(this->GLHandle, name);
+				this->Attributes[idx].Size = size;
 
-				if (Attributes[idx].ESize < size)
-					Attributes[idx].ESize = size;
+				if (this->Attributes[idx].ESize < size)
+					this->Attributes[idx].ESize = size;
 			}
 
-			Logger::Debug("Attributes[" + Format::Hex(idx) + "].Location // " + Format::Hex(Attributes[idx].Location));
-			Logger::Debug("Attributes[" + Format::Hex(idx) + "].Index // " + Format::Hex(Attributes[idx].Index));
-			Logger::Debug("Attributes[" + Format::Hex(idx) + "].Size // " + Format::Hex(Attributes[idx].Size));
-			Logger::Debug("Attributes[" + Format::Hex(idx) + "].ESize // " + Format::Hex(Attributes[idx].ESize));
+			Logger::Debug("Attributes[" + Format::Hex(idx) + "].Location // " + Format::Hex(this->Attributes[idx].Location));
+			Logger::Debug("Attributes[" + Format::Hex(idx) + "].Index // " + Format::Hex(this->Attributes[idx].Index));
+			Logger::Debug("Attributes[" + Format::Hex(idx) + "].Size // " + Format::Hex(this->Attributes[idx].Size));
+			Logger::Debug("Attributes[" + Format::Hex(idx) + "].ESize // " + Format::Hex(this->Attributes[idx].ESize));
 		}
 
 		return 1;
