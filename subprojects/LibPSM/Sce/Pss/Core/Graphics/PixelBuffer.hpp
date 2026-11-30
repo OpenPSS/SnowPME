@@ -28,13 +28,12 @@ namespace Sce::Pss::Core::Graphics {
 		bool needsHalfFloat = false;
 		bool npot = false;
 
-		size_t imageSize = 0;
+		size_t cacheSize = 0;
 
-		GLenum glPixelBufferType;
+		GLenum glPixelBufferType = GL_TEXTURE_2D;
 	public:
 		PixelFormat Format = PixelFormat::None;
 		PixelBufferOption Option = PixelBufferOption::None;
-
 
 		PixelBuffer() = default;
 		~PixelBuffer() = default;

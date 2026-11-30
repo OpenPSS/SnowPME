@@ -91,7 +91,6 @@ namespace Sce::Pss::Core::Graphics {
 	public:
 		GraphicsContext(int width, int height, PixelFormat colorFormat, PixelFormat depthFormat, MultiSampleMode multiSampleMode);
 		~GraphicsContext() override;
-		int ActiveStateChanged(bool state);
 		
 		int EndFrame();
 		int BeginFrame();

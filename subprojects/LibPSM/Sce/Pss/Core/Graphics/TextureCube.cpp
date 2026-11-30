@@ -20,9 +20,5 @@ namespace Sce::Pss::Core::Graphics {
 		UNIMPLEMENTED();
 	}
 
-	int TextureCube::ActiveStateChanged(bool state) {
-		LOG_FUNCTION();
-		return PSM_ERROR_NO_ERROR;
-	}
 
 }

@@ -80,7 +80,7 @@ namespace Sce::Pss::Core {
 		}
 		
 		size_t RemoveRef() {
-			return this->totalReferences--;
+			return this->totalReferences;
 		}
 
 		int Handle() {

@@ -17,7 +17,6 @@ namespace Sce::Pss::Core::Graphics {
 		~Texture2D() = default;
 		int InitImage(int width, int height, bool mipmap, PixelFormat format, PixelBufferOption option, Sce::Pss::Core::Graphics::InternalOption option2, void* uniformsPtr);
 		int LoadImage(uint8_t* data, uint32_t dataLen, bool mipmap, Sce::Pss::Core::Graphics::PixelFormat format);
-		int ActiveStateChanged(bool state);
 	};
 }
 

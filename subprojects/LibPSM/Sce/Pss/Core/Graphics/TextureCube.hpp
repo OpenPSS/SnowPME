@@ -14,7 +14,6 @@ namespace Sce::Pss::Core::Graphics {
 		TextureCube(std::string& fileName, bool mipmap, Sce::Pss::Core::Graphics::PixelFormat format);
 		~TextureCube();
 		GLenum GLTextureType();
-		int ActiveStateChanged(bool state);
 	};
 }
 

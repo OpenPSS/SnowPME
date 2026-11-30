@@ -21,17 +21,12 @@ namespace Sce::Pss::Core::Graphics {
 
 	public:
 
-		virtual int ActiveStateChanged(bool state) {
-			return PSM_ERROR_NO_ERROR;
-		};
-
+		
 		int Handle() {
 			return this->handle;
 		}
 
-
-		GLenum GLHandle = 0;
-
+		GLuint GLHandle = 0;
 
 		CUSTOM_ALLOC();
 

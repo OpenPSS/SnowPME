@@ -13,10 +13,6 @@ using namespace Shared::String;
 namespace Sce::Pss::Core::Graphics {
 	uint8_t Texture::g_image[0x8000] = { 0 };
 
-	int Texture::ActiveStateChanged(bool state) {
-		LOG_FUNCTION();
-		return PSM_ERROR_NO_ERROR;
-	}
 
 	inline uint16_t make_rgba4444(uint8_t red, uint8_t green, uint8_t blue, uint8_t alpha) {
 		PixelFormats::Rgba4444 rgba = { .r = red, .g = green, .b = blue, .a = alpha };

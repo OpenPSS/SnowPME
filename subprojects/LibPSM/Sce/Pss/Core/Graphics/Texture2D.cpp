@@ -104,8 +104,8 @@ namespace Sce::Pss::Core::Graphics {
 		}
 
 		this->mipmapLevel = mipmapLevel;
-		this->glPixelBufferType = GL_TEXTURE_2D;
 		this->unk11 = 1;
+		this->glPixelBufferType = GL_TEXTURE_2D;
 
 		Logger::Debug("this->Option: " + Format::Hex(static_cast<int>(this->Option)));
 		Logger::Debug("this->Type: " + Format::Hex(static_cast<int>(this->type)));
@@ -159,14 +159,19 @@ namespace Sce::Pss::Core::Graphics {
 				GLvoid* pixels = nullptr;
 
 				// calculate size including compressions;
-				this->imageSize += PixelBuffer::CalculateImageArraySizeInBytes(format, bitsPerPixel, width, height);
+				int imageSz = PixelBuffer::CalculateImageArraySizeInBytes(format, bitsPerPixel, width, height);
+				this->cacheSize += imageSz;
 
 				// generate current mipmap;
-				if (PixelBuffer::IsFormatDxt(format)) {
-					glCompressedTexImage2D(this->glPixelBufferType, i, formatComponent, width, height, 0, this->imageSize, pixels);
-				}
-				else {
-					glTexImage2D(this->glPixelBufferType, i, formatComponent, width, height, 0, formatComponent, formatType, pixels);
+				if (i < this->mipmapLevel) {
+
+					if (PixelBuffer::IsFormatDxt(format)) {
+						glCompressedTexImage2D(this->glPixelBufferType, i, formatComponent, width, height, 0, imageSz, pixels);
+					}
+					else {
+						glTexImage2D(this->glPixelBufferType, i, formatComponent, width, height, 0, formatComponent, formatType, pixels);
+					}
+
 				}
 
 				// half the image size for the next mipmap;
@@ -205,13 +210,9 @@ namespace Sce::Pss::Core::Graphics {
 		// change texture back to prebious texture
 		OpenGL::SetTexture(prev);
 
-		return this->CheckGLError() && this->AllocCache(intOption);
+		return this->CheckGLError() && this->AllocCache(intOption) != 0;
 	}
 
 
-	int Texture2D::ActiveStateChanged(bool state) {
-		LOG_FUNCTION();
-		return PSM_ERROR_NO_ERROR;
-	}
 
 }

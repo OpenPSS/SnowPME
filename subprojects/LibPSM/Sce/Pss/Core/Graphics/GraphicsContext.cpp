@@ -43,9 +43,6 @@ namespace Sce::Pss::Core::Graphics {
 	const GLenum GraphicsContext::glCullFrontFaceModes[0x2] = { GL_CW, GL_CCW };
 
 
-	int GraphicsContext::ActiveStateChanged(bool state) {
-		UNIMPLEMENTED();
-	}
 
 	int GraphicsContext::setCurrentObject(ShaderProgram* shaderProgram) {
 		int result = PSM_ERROR_NO_ERROR;
@@ -53,9 +50,7 @@ namespace Sce::Pss::Core::Graphics {
 		if (shaderProgram != this->currentProgram) {
 			// check if the current program is set 
 			if (this->currentProgram != nullptr) {
-				if (this->currentProgram->RemoveRef() == 1) { // if exactly 1 ref left, call the active state changed.
-					result = this->currentProgram->ActiveStateChanged(true);
-				}
+				this->currentProgram->RemoveRef();
 			}
 
 			// update the current program
@@ -74,9 +69,7 @@ namespace Sce::Pss::Core::Graphics {
 		if (frameBuffer != this->currentFrameBuffer) {
 			// check if the current frame buffer is set 
 			if (this->currentFrameBuffer != nullptr) {
-				if (this->currentFrameBuffer->RemoveRef() == 1) { // if exactly one ref left. call the active state changed.
-					result = this->currentFrameBuffer->ActiveStateChanged(true);
-				}
+				this->currentFrameBuffer->RemoveRef();
 			}
 
 			// update the current frame buffer
@@ -110,8 +103,6 @@ namespace Sce::Pss::Core::Graphics {
 	}
 	
 	int GraphicsContext::Update(GraphicsUpdate update, GraphicsState* state, int* handles) {
-
-
 		// check if update is not VertexBuffer, Texture, VertexBuffer0, VertexBufferN, Texture0, or TextureN
 
 		if ((update & 0xFFFF0000) != GraphicsUpdate::None)
@@ -143,11 +134,7 @@ namespace Sce::Pss::Core::Graphics {
 				else {
 					// Check the current frame buffer is set
 					if (this->currentFrameBuffer != nullptr) {
-
-						// if exactly one reference left, call ActiveStateChanged
-						if (this->currentFrameBuffer->RemoveRef() == 1) {
-							this->currentFrameBuffer->ActiveStateChanged(true);
-						}
+						this->currentFrameBuffer->RemoveRef();
 
 						// unset the current framebuffer.
 						this->currentFrameBuffer = nullptr;
@@ -170,9 +157,7 @@ namespace Sce::Pss::Core::Graphics {
 					}
 					else {
 						if (oldVert != nullptr) {
-							if (oldVert->RemoveRef() == 1) {
-								oldVert->ActiveStateChanged(true);
-							}
+							oldVert->RemoveRef();
 						}
 
 						this->vertexBuffers[i] = newVert;
@@ -201,8 +186,7 @@ namespace Sce::Pss::Core::Graphics {
 					// remove previous refernece and add a new reference if its not the same texture, 
 					if (newTex != oldTex) {
 						if (oldTex != nullptr) {
-							if (oldTex->RemoveRef() == 1)
-								oldTex->ActiveStateChanged(true);
+							oldTex->RemoveRef();
 						}
 
 						this->textures[i] = newTex;
@@ -236,7 +220,7 @@ namespace Sce::Pss::Core::Graphics {
 			
 			int numAttributes = 0;
 			if (program != nullptr) {
-				int numAttributes = program->Attributes.size();
+				numAttributes = program->Attributes.size();
 			}
 
 			VertexBuffer* vertexBuffer = this->vertexBuffers[0];
@@ -329,20 +313,21 @@ namespace Sce::Pss::Core::Graphics {
 				if((mask & 1) != 0) glDisableVertexAttribArray(i);
 			}
 
-			int i = 0;
-			for (int bit = mask & ((1 << numAttributes) - 1); bit != 0; bit >>= 1)
+			mask = ~enableMask;
+			for (int i = 0, bit = mask & ((1 << numAttributes) - 1); bit != 0; bit >>= 1, i++)
 			{
 				if ((bit & 1) != 0)
 				{
-					if (program->GetAttributeLocation(i) >= 0)
+					int location = program->GetAttributeLocation(i);
+					if (location >= 0)
 					{
 						Vector4 value = program->GetAttributeValue(i);
-						//if (!value)
+						//if (!value == 0)
 						//	value = (Vector4){ 0 };
 
-						if (program->GetAttributeLocation(i) || (vertexBuffer = setVerticies(this->indexCount, value)) == nullptr)
+						if (location || (vertexBuffer = setVerticies(this->indexCount, value)) == nullptr)
 						{
-							glVertexAttrib4f(program->GetAttributeLocation(i), value.X, value.Y, value.Z, value.W);
+							glVertexAttrib4f(location, value.X, value.Y, value.Z, value.W);
 		                }
 						else
 						{
@@ -352,7 +337,6 @@ namespace Sce::Pss::Core::Graphics {
 						}
 					}
 				}
-				i++;
 			}
 
 		}

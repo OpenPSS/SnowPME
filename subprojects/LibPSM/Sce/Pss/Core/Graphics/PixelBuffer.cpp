@@ -106,7 +106,7 @@ namespace Sce::Pss::Core::Graphics {
 		// what???
 		// i am going to assume this is an SDK2.00 thing
 
-		bool success = HeapAllocator::fake_malloc(this->imageSize);
+		bool success = HeapAllocator::fake_malloc(this->cacheSize);
 
 		if (success) {
 			return true;
