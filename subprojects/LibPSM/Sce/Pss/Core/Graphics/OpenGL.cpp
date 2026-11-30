@@ -38,7 +38,7 @@ namespace Sce::Pss::Core::Graphics {
 			glBindBuffer(GL_ARRAY_BUFFER, 0);
 		}
 		else {
-			glBindBuffer(GL_ARRAY_BUFFER, vertexBuffer->GLHandle);
+			glBindBuffer(GL_ARRAY_BUFFER, vertexBuffer->ctx[1].Reference);
 		}
 		return prev;
 	}

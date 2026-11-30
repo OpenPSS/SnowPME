@@ -6,7 +6,9 @@
 #include <Sce/Pss/Core/Graphics/ElementType.hpp>
 #include <Sce/Pss/Core/Graphics/VertexFormat.hpp>
 #include <Sce/Pss/Core/Graphics/GraphicsObject.hpp>
+#include <Sce/Pss/Core/Graphics/GraphicsObjectContext.hpp>
 #include <Sce/Pss/Core/PsmObject.hpp>
+
 
 namespace Sce::Pss::Core::Graphics {
 
@@ -14,7 +16,11 @@ namespace Sce::Pss::Core::Graphics {
 	class VertexBuffer : public GraphicsObject<VertexBuffer> {
 	private:
 		bool translationScaleNormalize(VertexFormat inputFormat, VertexFormat* outputFormat, Vector4** trans, Vector4** scale);
-	
+		
+		int previousFrameCount = -1;
+		bool fakeVbufMallocSuccess = false;
+		bool useBackCtx = true;
+
 	public:
 		VertexBuffer(int vertexCount, int indexCount, VertexFormat* vertexFormats, int vertexFormatsLen, int instDivisor, int option);
 		~VertexBuffer();
@@ -29,14 +35,13 @@ namespace Sce::Pss::Core::Graphics {
 		int SetVerticies(float* vertexBuffer, int vertexBufferSz, int to, int from);
 		int SetVerticies(int stream, float* vertexBuffer, int vertexBufferSz, int offset, int stride, VertexFormat format, Vector4* trans, Vector4* scale, int to, int from, int count);
 		
-		int UpdateData(short frameCount);
+		int UpdateData(int frameCount);
 
-		std::vector<VertexFormat> FormatVectors;
 		std::vector<VertexFormat> VertexFormats;
+		std::vector<uint32_t> FormatOffets;
 
 		uint8_t* Buffer = nullptr;
-		size_t VertexBufferSize = 0;
-
+		GraphicsObjectContext ctx[3] = { 0 };
 
 		int VertexCount = 0;
 		int IndexCount = 0;
@@ -44,7 +49,8 @@ namespace Sce::Pss::Core::Graphics {
 		int InstDivisor = 0;
 		int Option = 0;
 
-		bool needsUpdateData = true;
+		bool NeedsUpdateData = true;
+
 	};
 
 }

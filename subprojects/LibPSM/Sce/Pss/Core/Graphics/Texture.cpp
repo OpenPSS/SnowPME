@@ -116,13 +116,15 @@ namespace Sce::Pss::Core::Graphics {
 			return PSM_ERROR_COMMON_ARGUMENT_OUT_OF_RANGE;
 		}
 		
-		// TODO: cleanup this if statement
-		if (offset + bytesTotal * (PixelBuffer::GetDxtMultiplier(format) + 1) + pitch * (~PixelBuffer::GetDxtMultiplier(format) & (dh - 1)) > pixelsSize) {
+		// TODO: cleanup this if statement 
+		// TODO2: we tried still couldn't
+		int dxtMultiplier = PixelBuffer::GetDxtMultiplier(format);
+		if (offset + bytesTotal * (dxtMultiplier + 1) + pitch * (~dxtMultiplier & (dh - 1)) > pixelsSize) {
 			ExceptionInfo::AddMessage("Pixel array is smaller than required\n");
 			return PSM_ERROR_COMMON_INVALID_OPERATION;
 		}
 		
-		if ( (TO_BYTES_C(bpp) & (pitch | offset)) != 0) {
+		if (((TO_BYTES_C(bpp)-1) & (pitch | offset)) != 0) {
 			ExceptionInfo::AddMessage("Offset or pitch is not aligned properly\n");
 			return PSM_ERROR_COMMON_INVALID_OPERATION;
 		}
@@ -165,7 +167,7 @@ namespace Sce::Pss::Core::Graphics {
 			glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 
 			if (end > 0) {
-				for (int i = end; i--; i < 0) {
+				for (int i = end; i < 0; i--) {
 					if (PixelBuffer::IsFormatDxt(format)) {
 						int adjHeight = (i <= 0) ? 4 : dh;
 						int adjSize = bytesTotal * (dh + (3 & -4));

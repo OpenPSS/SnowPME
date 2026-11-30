@@ -8,6 +8,9 @@
 
 namespace Sce::Pss::Core::Graphics {
 
+
+#define CLEAR_GL_ERRORS() while (glGetError()) {}
+
 	class OpenGL {
 	private:
 		static VertexBuffer* activeVertexBuffer;

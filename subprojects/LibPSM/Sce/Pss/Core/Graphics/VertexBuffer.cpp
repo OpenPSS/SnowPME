@@ -68,7 +68,6 @@ namespace Sce::Pss::Core::Graphics {
 				return true;
 		}
 	}
-
 	bool VertexBuffer::GetFormatIsValid(VertexFormat format) {
 		switch (format) {
 			case VertexFormat::None:
@@ -174,7 +173,6 @@ namespace Sce::Pss::Core::Graphics {
 				return sizeof(ubyte);
 		}
 	}
-
 	ElementType VertexBuffer::GetFormatElementType(VertexFormat format) {
 		switch (format) {
 			case VertexFormat::None:
@@ -380,7 +378,6 @@ namespace Sce::Pss::Core::Graphics {
 				return 0x1;
 		}
 	}
-
 	int VertexBuffer::GetFormatVectorSize(VertexFormat format) {
 		switch (format) {
 			case VertexFormat::None:
@@ -738,119 +735,144 @@ namespace Sce::Pss::Core::Graphics {
 		return PSM_ERROR_NO_ERROR;
 	}
 
-	int VertexBuffer::UpdateData(short frameCount)
+	int VertexBuffer::UpdateData(int frameCount)
 	{
+		if (this->previousFrameCount != frameCount) {
+			this->previousFrameCount = frameCount;
+
+		}
+		
+		// v4 = this->ctx2.buffer != 0; ??
+
+
 		UNIMPLEMENTED();
 	}
 
 	VertexBuffer::VertexBuffer(int vertexCount, int indexCount, VertexFormat* formats, int formatsLength, int instDivisor, int option) {
-		if (Thread::IsMainThread()) {
-			if (!GraphicsContext::UniqueObjectExists()) {
-				this->SetError(PSM_ERROR_GRAPHICS_SYSTEM);
-				return;
+		// Get graphics context
+		GraphicsContext* ctx = GraphicsContext::UniqueObject();
+
+		// Store state passed to parameters
+		this->IndexCount = indexCount;
+		this->FormatsLength = formatsLength;
+		this->InstDivisor = instDivisor;
+		this->VertexCount = vertexCount;
+		this->Option = option;
+
+		// Check arguments are valid
+
+		// is vertexFormats null, or less than 0 formats?
+		if (formats == nullptr && formatsLength > 0) {
+			SET_ERROR_AND_RETURN(PSM_ERROR_COMMON_ARGUMENT_NULL);
+		}
+
+
+		// Is there more than 0xFFFF vertexes, or indexes? 
+		// are there more than 0x100 unique formats?
+		// is the instDivisor > 1?
+		// if any of those are true, error
+		if (vertexCount > 0xFFFF || indexCount > 0xFFFF || formatsLength > 0x100 || instDivisor > 1) {
+			SET_ERROR_AND_RETURN(PSM_ERROR_COMMON_ARGUMENT_OUT_OF_RANGE);
+		}
+
+		// if option is set then error
+		if (option != 0) {
+			SET_ERROR_AND_RETURN(PSM_ERROR_COMMON_ARGUMENT);
+		}
+
+		// check have required extensions
+		GraphicsExtension extensions = GraphicsContext::GetCaps().Extension;
+
+
+		if (instDivisor != 0 && (extensions & GraphicsExtension::InstancedArrays) == GraphicsExtension::None) {
+			ExceptionInfo::AddMessage("Unsupported extension on this device\n");
+			SET_ERROR_AND_RETURN(PSM_ERROR_COMMON_NOT_SUPPORTED);
+		}
+
+
+		VertexFormats.resize(sizeof(VertexFormat) * formatsLength);
+		FormatOffets.resize(sizeof(uint32_t) * formatsLength);
+		memcpy(VertexFormats.data(), formats, VertexFormats.size());
+
+		// get the index size in bytes ..
+		int indexSize = ROUND_TO(sizeof(uint16_t) * indexCount, sizeof(uint32_t));
+
+		int largestElemSize = sizeof(uint8_t);
+		int offset = 0;
+		if (this->FormatsLength > 0) {
+			for (int i = 0; i < this->FormatsLength; i++) {
+				if (!GetFormatIsValid(this->VertexFormats[i])) {
+					SET_ERROR_AND_RETURN(PSM_ERROR_COMMON_ARGUMENT);
+				}
+
+				if ((extensions & GraphicsExtension::DepthTexture) == 0 && (this->VertexFormats[i] >= VertexFormat::Half && this->VertexFormats[i] <= VertexFormat::Half4)) {
+					ExceptionInfo::AddMessage("Unsupported format on this device\n");
+					SET_ERROR_AND_RETURN(PSM_ERROR_COMMON_NOT_SUPPORTED);
+				}
+
+				int elementSize = this->GetFormatElementSize(this->VertexFormats[i]);
+
+				if (largestElemSize < elementSize)
+					largestElemSize = elementSize;
+
+				if (elementSize > 0) {
+					offset = ALIGN_TO_BOUNDARY(elementSize, offset);
+				}
+					
+
+				this->FormatOffets[i] = indexSize + offset;
+				offset += GetFormatVectorSize(this->VertexFormats[i]);
 			}
+		}
 
-			// Get graphics context
-			GraphicsContext* ctx = GraphicsContext::UniqueObject();
+		this->ctx[0].AlignedSize = ALIGN_TO_BOUNDARY(largestElemSize, offset);
+		this->ctx[0].BufferSize = ROUND_TO(this->ctx[0].AlignedSize * this->VertexCount + indexSize, sizeof(uint32_t));
 
-			// Store state passed to parameters
-			this->IndexCount = indexCount;
-			this->FormatsLength = formatsLength;
-			this->InstDivisor = instDivisor;
-			this->VertexCount = vertexCount;
-			this->Option = option;
+		if (this->ctx[0].AlignedSize == 0)
+			this->VertexCount = 0;
 
-			// Check arguments are valid
+		if (this->VertexCount == 0)
+			memset(this->VertexFormats.data(), 0x00, this->VertexFormats.size());
 
-			// is vertexFormats null, or less than 0 formats?
-			if (formats == nullptr && formatsLength > 0) {
-				SET_ERROR_AND_RETURN(PSM_ERROR_COMMON_ARGUMENT_NULL);
-			}
+		CLEAR_GL_ERRORS();
+		glGenBuffers(1, &this->ctx[1].Reference);
 
+		// set the buffer we just got
+		VertexBuffer* prev = OpenGL::SetVertexBuffer(this);
 
-			// Is there more than 0xFFFF vertexes, or indexes? 
-			// are there more than 0x100 unique formats?
-			// is the instDivisor > 1?
-			// if any of those are true, error
-			if (vertexCount > 0xFFFF || indexCount > 0xFFFF || formatsLength > 0x100 || instDivisor > 1) {
-				SET_ERROR_AND_RETURN(PSM_ERROR_COMMON_ARGUMENT_OUT_OF_RANGE);
-			}
+		// Allocate array buffer in opengl.
+		if (this->ctx[0].BufferSize > 0) {
+			glBufferData(GL_ARRAY_BUFFER, this->ctx[0].BufferSize, nullptr, GL_STATIC_DRAW);
+		}
 
-			// if option is set then error
-			if (option != 0) {
-				SET_ERROR_AND_RETURN(PSM_ERROR_COMMON_ARGUMENT);
-			}
-		
-			// check have required extensions
-			GraphicsExtension extensions = GraphicsContext::GetCaps().Extension;
-			if (instDivisor && (extensions & GraphicsExtension::InstancedArrays) == GraphicsExtension::None) {
-				ExceptionInfo::AddMessage("Unsupported extension on this device\n");
-				this->SetError(PSM_ERROR_COMMON_NOT_SUPPORTED);
-				return;
-			}
+		OpenGL::SetVertexBuffer(prev);
 
-
-			FormatVectors.resize(sizeof(int) * formatsLength);
-			memcpy(FormatVectors.data(), formats, FormatVectors.size());
-			int indexSize = (2 * indexCount + 3) & -4;
-
-			while (glGetError()) {};
-
-			glGenBuffers(1, &this->GLHandle);
-
-
-			// Determine required buffer size
-			this->VertexFormats.reserve(formatsLength);
-			for (int i = 0; i < formatsLength; i++) {
-				VertexFormat format = formats[i];
-
-				int versionFormatSz = this->GetFormatVectorSize(format);
-
-				// handle errors
-				if (this->GetError() != PSM_ERROR_NO_ERROR)
-					return;
-
-				if (versionFormatSz > 0)
-					this->VertexBufferSize += versionFormatSz;
-
-				this->VertexFormats.push_back(format);
-			}
-
-			this->VertexBufferSize *= this->VertexCount;
-
-			// Allocate array buffer in opengl.
-
-			VertexBuffer* prev = OpenGL::SetVertexBuffer(this);
-			glBufferData(GL_ARRAY_BUFFER, this->VertexBufferSize, 0, GL_STATIC_DRAW);
-			OpenGL::SetVertexBuffer(prev);
-
-			if (glGetError() == GL_OUT_OF_MEMORY) {
-				SET_ERROR_AND_RETURN(PSM_ERROR_COMMON_OUT_OF_MEMORY);
-			}
+		// check for opengl error
+		if (glGetError() != GL_NO_ERROR) {
+			SET_ERROR_AND_RETURN(PSM_ERROR_COMMON_OUT_OF_MEMORY);
+		}
 			
-			// alloc buffer as byte array
-			this->Buffer = reinterpret_cast<uint8_t*>(HeapAllocator::UniqueObject()->sce_psm_malloc(this->VertexBufferSize));
-			if (this->Buffer == nullptr) {
-				SET_ERROR_AND_RETURN(PSM_ERROR_COMMON_OUT_OF_MEMORY);
-			}
+			
+		// alloc buffer as byte array
+		this->Buffer = reinterpret_cast<uint8_t*>(HeapAllocator::UniqueObject()->sce_psm_malloc(this->ctx[0].BufferSize));
+		if (this->Buffer == nullptr) {
+			SET_ERROR_AND_RETURN(PSM_ERROR_COMMON_OUT_OF_MEMORY);
+		}
 
-			if (!HeapAllocator::fake_malloc(this->VertexBufferSize)) {
+		if (!this->fakeVbufMallocSuccess) {
+			if (!HeapAllocator::fake_malloc(this->ctx[0].BufferSize)) {
 				// fake allocation, for tracking memory usage 
 				SET_ERROR_AND_RETURN(PSM_ERROR_COMMON_OUT_OF_MEMORY);
 			}
-
-		}
-		else {
-			ExceptionInfo::AddMessage("Sce.PlayStation.Core.Graphics cannot be accessed by multiple theads\n");
-			this->SetError(PSM_ERROR_COMMON_INVALID_OPERATION);
+			this->fakeVbufMallocSuccess = true;
 		}
 	}
 
 	VertexBuffer::~VertexBuffer() {
 		if (this->Buffer != nullptr)
 			HeapAllocator::UniqueObject()->sce_psm_free(this->Buffer);
-		HeapAllocator::fake_free(this->VertexBufferSize);
-		this->VertexBufferSize = 0;
+		HeapAllocator::fake_free(this->ctx[0].BufferSize);
+		this->ctx[0].BufferSize = 0;
 	}
 
 }

@@ -127,7 +127,7 @@ namespace Sce::Pss::Core::Graphics {
 
 
 		// clear all gl errors
-		while (glGetError());
+		CLEAR_GL_ERRORS();
 
 		// generate GL Handle ...
 		glGenTextures(1, &this->GLHandle);

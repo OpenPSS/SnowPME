@@ -7,7 +7,6 @@
 #include <Sce/Pss/Core/System/Handles.hpp>
 #include <Sce/Pss/Core/ExceptionInfo.hpp>
 #include <Sce/Pss/Core/Mono/MonoUtil.hpp>
-
 #include <Sce/Pss/Core/Graphics/PsmFreeList.hpp>
 
 #include <LibShared.hpp>
@@ -86,7 +85,7 @@ namespace Sce::Pss::Core::Graphics {
 			}
 			size_t arrayLen = MonoUtil::MonoArrayBytesLength(vertices);
 
-			if (count > 0 || !vertices || arrayLen == (buffer->VertexCount * buffer->VertexBufferSize)) {
+			if (count > 0 || !vertices || arrayLen == (buffer->VertexCount * buffer->ctx[0].AlignedSize)) {
 				return buffer->SetVerticies(reinterpret_cast<float*>(verticiesBuffer), arrayLen, to, from);
 			}
 			ExceptionInfo::AddMessage("Vertex array has wrong size\n");

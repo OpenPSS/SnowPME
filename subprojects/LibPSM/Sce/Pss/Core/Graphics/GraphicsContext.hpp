@@ -32,7 +32,6 @@
 
 using namespace Sce::Pss::Core::Imaging;
 using namespace Sce::Pss::Core::Timing;
-
 namespace Sce::Pss::Core::Graphics {
 
 	
@@ -64,10 +63,12 @@ namespace Sce::Pss::Core::Graphics {
 
 		int cullFaceBits = 0;
 
-		short frameCount = 0;
+		int frameCount = 0;
 		int indexCount = 0;
 		int vertexCount = 0;
 		int numScreens = 0;
+
+		int unk24 = 0;
 
 		int disableMask = 0;
 		bool hasFrameBuffer = true;

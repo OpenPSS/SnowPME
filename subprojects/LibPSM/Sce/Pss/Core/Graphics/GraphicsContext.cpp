@@ -102,7 +102,7 @@ namespace Sce::Pss::Core::Graphics {
 			updateNotifyDataFlag = GraphicsUpdate::None;
 
 			for (size_t i = 0; i < vertexBuffers.size(); i++) {
-				vertexBuffers[i]->UpdateData(this->frameCount);
+				if(vertexBuffers[i] != nullptr) vertexBuffers[i]->UpdateData(this->frameCount);
 			}
 
 			this->UpdateHandles(GraphicsUpdate::VertexBuffer);
@@ -164,7 +164,7 @@ namespace Sce::Pss::Core::Graphics {
 					VertexBuffer* oldVert = this->vertexBuffers[i];
 
 					if (oldVert == newVert) {
-						if (newVert != nullptr && newVert->needsUpdateData) {
+						if (newVert != nullptr && newVert->NeedsUpdateData) {
 							this->NotifyUpdateData(GraphicsUpdate::VertexBuffer);
 						}
 					}
@@ -179,7 +179,7 @@ namespace Sce::Pss::Core::Graphics {
 
 						if (newVert != nullptr) {
 							newVert->AddRef();
-							if (newVert->needsUpdateData) {
+							if (newVert->NeedsUpdateData) {
 								this->NotifyUpdateData(GraphicsUpdate::VertexBuffer);
 							}
 						}
@@ -291,10 +291,12 @@ namespace Sce::Pss::Core::Graphics {
 									GLenum formatVectorType = OpenGL::GetVertexFormatType(format);
 									GLenum formatVectorNormalized = OpenGL::GetVertexFormatNormalize(format);
 
-									int stride = vertexBuffer->VertexBufferSize;
-									void* pointer = 0; //vertexBuffer->indicies[stream]; 
+									int stride = vertexBuffer->ctx[0].AlignedSize;
+									int pointer = vertexBuffer->FormatOffets[stream]; 
+									if (vertexBuffer->InstDivisor)
+										pointer += stride * this->unk24;
 
-									glVertexAttribPointer(attribLocation, vectorWidth, formatVectorType, formatVectorNormalized, stride, pointer);
+									glVertexAttribPointer(attribLocation, vectorWidth, formatVectorType, formatVectorNormalized, stride, (void*)pointer);
 									glVertexAttribDivisorEXT(attribLocation, vertexBuffer->InstDivisor);
 									glEnableVertexAttribArray(attribLocation);
 
@@ -315,7 +317,7 @@ namespace Sce::Pss::Core::Graphics {
 				this->currentVertexBuffer = this->vertexBuffers[i];
 
 				if (this->vertexBuffers[i] != nullptr && this->vertexBuffers[i]->IndexCount != 0) {
-					glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, this->vertexBuffers[i]->GLHandle);
+					glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, this->vertexBuffers[i]->ctx[1].Reference);
 					this->indexCount = this->vertexBuffers[i]->IndexCount;
 				}
 			}
