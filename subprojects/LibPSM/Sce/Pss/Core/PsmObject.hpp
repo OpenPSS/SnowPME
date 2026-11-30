@@ -18,7 +18,7 @@
 #define TO_BYTES(x) static_cast<int>((x) / 8.0)
 #define TO_BYTES_C(x) static_cast<int>(ceil((static_cast<double>(x)) / 8.0))
 
-#define ALIGN_TO_BOUNDARY(x, y) (y % x == 0) ? y : y + (x - (y % x)) // original: ((-x) & (x + y - 1))
+#define ROUND_UP_TO_NEXT_MULT(x, y) (y % x == 0) ? y : y + (x - (y % x)) // original: ((-x) & (x + y - 1))
 #define ROUND_TO(x, y) (x + (x%y))  // original: (x * y + 3) & 0xFFFFFFFC
 
 

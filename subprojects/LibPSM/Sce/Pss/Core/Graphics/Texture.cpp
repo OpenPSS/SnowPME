@@ -9,6 +9,7 @@
 
 using namespace Shared::Debug;
 using namespace Shared::String;
+
 namespace Sce::Pss::Core::Graphics {
 	uint8_t Texture::g_image[0x8000] = { 0 };
 
@@ -151,7 +152,7 @@ namespace Sce::Pss::Core::Graphics {
 			int end = 1;
 			int yoffset = PixelBuffer::GetDxtMultiplier(format) + 1;
 
-			// TODO: why? 
+			// TODO: why does psm do this? 
 			if (formatMatches || pitch != bytesTotal) {
 				end = (PixelBuffer::GetDxtMultiplier(format) + dh) / yoffset;
 				dh -= yoffset * (end - 1);

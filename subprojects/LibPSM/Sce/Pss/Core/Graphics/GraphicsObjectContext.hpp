@@ -7,7 +7,7 @@ namespace Sce::Pss::Core::Graphics {
 	class GraphicsObjectContext {
 	public:
 		GLuint Reference;
-		int AlignedSize;
+		int Offset;
 		int BufferSize;
 	};
 

@@ -54,6 +54,7 @@ namespace Sce::Pss::Core::Imaging {
 #endif
 		static int ExportNative(int handle, MonoString* albumname, MonoString* filename);
 		static int SaveAsNative(int handle, MonoString* filename);
+
 	};
 }
 #endif

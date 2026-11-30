@@ -19,7 +19,9 @@ namespace Sce::Pss::Core::Graphics {
 		
 		int previousFrameCount = -1;
 		bool fakeVbufMallocSuccess = false;
-		bool useBackCtx = true;
+		int ctxCount = 1;
+		bool bufferStilActive = false;
+		bool bufferEmpty = false;
 
 	public:
 		VertexBuffer(int vertexCount, int indexCount, VertexFormat* vertexFormats, int vertexFormatsLen, int instDivisor, int option);
@@ -35,7 +37,7 @@ namespace Sce::Pss::Core::Graphics {
 		int SetVerticies(float* vertexBuffer, int vertexBufferSz, int to, int from);
 		int SetVerticies(int stream, float* vertexBuffer, int vertexBufferSz, int offset, int stride, VertexFormat format, Vector4* trans, Vector4* scale, int to, int from, int count);
 		
-		int UpdateData(int frameCount);
+		void UpdateData(int frameCount);
 
 		std::vector<VertexFormat> VertexFormats;
 		std::vector<uint32_t> FormatOffets;
@@ -49,7 +51,8 @@ namespace Sce::Pss::Core::Graphics {
 		int InstDivisor = 0;
 		int Option = 0;
 
-		bool NeedsUpdateData = true;
+		int NeedsUpdateData = true;
+
 
 	};
 

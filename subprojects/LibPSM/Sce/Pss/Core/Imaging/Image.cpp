@@ -346,8 +346,6 @@ namespace Sce::Pss::Core::Imaging {
 #endif
 		}
 
-		Logger::Todo("Call first virtual function here.");
-
 		return PSM_ERROR_NO_ERROR;
 	}
 	int Image::GetPixelDataSize(int handle, uint32_t* bufferSize) {

@@ -736,17 +736,65 @@ namespace Sce::Pss::Core::Graphics {
 		return PSM_ERROR_NO_ERROR;
 	}
 
-	int VertexBuffer::UpdateData(int frameCount)
+	void VertexBuffer::UpdateData(int frameCount)
 	{
+		bool bufferEmpty = this->ctx[1].BufferSize == 0;
+		bool bufferFull = this->ctx[1].BufferSize != 0;
+
+
 		if (this->previousFrameCount != frameCount) {
 			this->previousFrameCount = frameCount;
 
+			int prevBufferEmpty = this->bufferEmpty;
+
+			if (!prevBufferEmpty)
+				bufferEmpty = false;
+
+			this->bufferStilActive = prevBufferEmpty - bufferEmpty;
+			this->bufferEmpty = bufferEmpty;
 		}
 		
-		// v4 = this->ctx2.buffer != 0; ??
+		if (bufferFull) {
+			// allocate the new buffer
+			if (this->ctxCount <= this->bufferEmpty + this->bufferStilActive && this->ctxCount < 2) {
+				this->ctx[this->ctxCount + 1].Reference = 0;
+				this->ctx[this->ctxCount + 1].Offset = 0;
+				this->ctx[this->ctxCount + 1].BufferSize = this->ctx[0].BufferSize;
 
+				CLEAR_GL_ERRORS();
 
-		UNIMPLEMENTED();
+				VertexBuffer* prev = OpenGL::SetVertexBuffer(nullptr);
+				glGenBuffers(1, &this->ctx[this->ctxCount + 1].Reference);
+				if (this->ctx[0].BufferSize > 0) {
+					glBufferData(GL_ARRAY_BUFFER, this->ctx[0].BufferSize, 0, GL_STATIC_DRAW);
+				}
+
+				OpenGL::SetVertexBuffer(prev);
+
+				if (!glGetError())
+					this->ctxCount++;
+			}
+
+			if (this->ctxCount > this->bufferEmpty + this->bufferStilActive)
+			{
+				GraphicsObjectContext prevCtx = this->ctx[this->ctxCount];
+				//																	the size looks wrong here ... but is what IDA gave me.
+				//																	possible bug by sony?
+				memcpy(&this->ctx[2], &this->ctx[1], sizeof(GraphicsObjectContext) * (this->ctxCount - 1));
+				
+				this->ctx[1] = prevCtx;
+				this->bufferEmpty = true;
+			}
+			
+			int offset = this->ctx[1].Offset;
+			int totalSz = this->ctx[1].BufferSize - offset;
+			this->ctx[1].Offset = INT_MAX;
+			this->ctx[1].BufferSize = 0;
+
+			VertexBuffer* prev = OpenGL::SetVertexBuffer(this);
+			glBufferSubData(GL_ARRAY_BUFFER, offset, totalSz, &this->Buffer[offset]);
+			OpenGL::SetVertexBuffer(prev);
+		}
 	}
 
 	VertexBuffer::VertexBuffer(int vertexCount, int indexCount, VertexFormat* formats, int formatsLength, int instDivisor, int option) {
@@ -817,7 +865,7 @@ namespace Sce::Pss::Core::Graphics {
 					largestElemSize = elementSize;
 
 				if (elementSize > 0) {
-					offset = ALIGN_TO_BOUNDARY(elementSize, offset);
+					offset = ROUND_UP_TO_NEXT_MULT(elementSize, offset);
 				}
 					
 
@@ -826,10 +874,10 @@ namespace Sce::Pss::Core::Graphics {
 			}
 		}
 
-		this->ctx[0].AlignedSize = ALIGN_TO_BOUNDARY(largestElemSize, offset);
-		this->ctx[0].BufferSize = ROUND_TO(this->ctx[0].AlignedSize * this->VertexCount + indexSize, sizeof(uint32_t));
+		this->ctx[0].Offset = ROUND_UP_TO_NEXT_MULT(largestElemSize, offset);
+		this->ctx[0].BufferSize = ROUND_TO(this->ctx[0].Offset * this->VertexCount + indexSize, sizeof(uint32_t));
 
-		if (this->ctx[0].AlignedSize == 0)
+		if (this->ctx[0].Offset == 0)
 			this->VertexCount = 0;
 
 		if (this->VertexCount == 0)

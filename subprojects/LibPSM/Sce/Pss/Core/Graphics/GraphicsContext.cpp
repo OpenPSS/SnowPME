@@ -291,7 +291,7 @@ namespace Sce::Pss::Core::Graphics {
 									GLenum formatVectorType = OpenGL::GetVertexFormatType(format);
 									GLenum formatVectorNormalized = OpenGL::GetVertexFormatNormalize(format);
 
-									int stride = vertexBuffer->ctx[0].AlignedSize;
+									int stride = vertexBuffer->ctx[0].Offset;
 									int pointer = vertexBuffer->FormatOffets[stream]; 
 									if (vertexBuffer->InstDivisor)
 										pointer += stride * this->unk24;
