@@ -552,8 +552,6 @@
     <ClInclude Include="SDL\src\joystick\usb_ids.h" />
     <ClInclude Include="SDL\src\joystick\virtual\SDL_virtualjoystick_c.h" />
     <ClInclude Include="SDL\src\joystick\windows\SDL_dinputjoystick_c.h" />
-    <ClInclude Include="SDL\src\joystick\windows\SDL_rawinputjoystick_c.h" />
-    <ClInclude Include="SDL\src\joystick\windows\SDL_windowsjoystick_c.h" />
     <ClInclude Include="SDL\src\joystick\windows\SDL_xinputjoystick_c.h" />
     <ClInclude Include="SDL\src\libm\math_libm.h" />
     <ClInclude Include="SDL\src\libm\math_private.h" />
@@ -886,6 +884,7 @@
     <ClCompile Include="SDL\src\joystick\hidapi\SDL_hidapi_switch2.c" />
     <ClCompile Include="SDL\src\joystick\hidapi\SDL_hidapi_wii.c" />
     <ClCompile Include="SDL\src\joystick\hidapi\SDL_hidapi_xbox360.c" />
+    <ClCompile Include="SDL\src\joystick\hidapi\SDL_hidapi_xbox360bb.c" />
     <ClCompile Include="SDL\src\joystick\hidapi\SDL_hidapi_xbox360w.c" />
     <ClCompile Include="SDL\src\joystick\hidapi\SDL_hidapi_xboxone.c" />
     <ClCompile Include="SDL\src\joystick\hidapi\SDL_hidapi_lg4ff.c" />
@@ -896,9 +895,6 @@
     <ClCompile Include="SDL\src\joystick\SDL_steam_virtual_gamepad.c" />
     <ClCompile Include="SDL\src\joystick\virtual\SDL_virtualjoystick.c" />
     <ClCompile Include="SDL\src\joystick\windows\SDL_dinputjoystick.c" />
-    <ClCompile Include="SDL\src\joystick\windows\SDL_rawinputjoystick.c" />
-    <ClCompile Include="SDL\src\joystick\windows\SDL_windowsjoystick.c" />
-    <ClCompile Include="SDL\src\joystick\windows\SDL_windows_gaming_input.c" />
     <ClCompile Include="SDL\src\joystick\windows\SDL_xinputjoystick.c" />
     <ClCompile Include="SDL\src\libm\s_modf.c" />
     <ClCompile Include="SDL\src\loadso\windows\SDL_sysloadso.c" />

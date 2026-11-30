@@ -72,8 +72,7 @@ namespace Sce::Pss::Core::Mono {
 	}
 
 	MonoAssembly* MonoUtil::MonoAssemblyOpenFull(MonoDomain* domain, const char* exePath) {
-		if (strlen(exePath) == 0)
-			return mono_domain_assembly_open(domain, exePath);
+		if (strlen(exePath) == 0) return mono_domain_assembly_open(domain, exePath);
 
 		// check if any invalid characters in the string
 		for (size_t i = 0; i < strlen(exePath); ++i) if (exePath[i] < ' ' || exePath[i] > '~') return nullptr;
