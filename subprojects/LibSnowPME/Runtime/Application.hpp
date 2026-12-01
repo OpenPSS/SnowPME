@@ -12,7 +12,6 @@ namespace SnowPME::Runtime
 	class Application {
 	private:
 		static std::string appMainDirectory;
-		static std::thread appThread;
 		static std::atomic<bool> isRunning;
 
 	public:

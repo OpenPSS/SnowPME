@@ -4,7 +4,7 @@
 #include <map>
 #include <unordered_map>
 #include <string>
-#include <mutex>
+#include <atomic>
 #include <LibShared.hpp>
 
 #include <Sce/Pss/Core/PsmMutexObject.hpp>
@@ -16,7 +16,7 @@ namespace Sce::Pss::Core::Memory {
 	class HeapAllocator : public PsmUniqueObject<HeapAllocator>, public PsmMutexObject<HeapAllocator> {
 	private:
 		static std::unordered_map<std::string, std::shared_ptr<HeapAllocator>> heapList;
-		static size_t freeMemory;
+		static std::atomic<size_t> freeMemory;
 
 		std::unordered_map<uintptr_t, std::shared_ptr<std::vector<uint8_t>>> heapAllocations;
 

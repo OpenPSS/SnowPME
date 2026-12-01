@@ -919,8 +919,10 @@ namespace Sce::Pss::Core::Graphics {
 	}
 
 	VertexBuffer::~VertexBuffer() {
-		if (this->Buffer != nullptr)
+		if (this->Buffer != nullptr) {
 			HeapAllocator::UniqueObject()->sce_psm_free(this->Buffer);
+			this->Buffer = nullptr;
+		}
 		HeapAllocator::fake_free(this->ctx[0].BufferSize);
 		this->ctx[0].BufferSize = 0;
 	}

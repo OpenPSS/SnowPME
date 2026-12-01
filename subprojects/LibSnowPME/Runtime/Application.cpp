@@ -19,7 +19,6 @@ using namespace Sce::Pss::Core::Mono;
 
 namespace SnowPME::Runtime {
 	std::string Application::appMainDirectory = "";
-	std::thread Application::appThread;
 	std::atomic<bool> Application::isRunning = false;
 
 	int Application::RunPssMain() {

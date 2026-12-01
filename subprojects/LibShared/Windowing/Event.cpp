@@ -67,37 +67,49 @@ namespace Shared::Windowing {
 	}
 
 	void Event::PutArguments(std::vector<std::byte>& args) {
+		std::scoped_lock<std::mutex> lock(sendLock);
+
 		this->arguments = args;
 		this->notifier.release();
 	}
 
 	void Event::PutArguments(void* args, size_t length) {
+		std::scoped_lock<std::mutex> lock(sendLock);
+
 		this->arguments.resize(length);
 		memcpy(this->arguments.data(), args, length);
 		this->notifier.release();
 	}
 
 	void Event::PutResponse(std::vector<std::byte>& response) {
+		std::scoped_lock<std::mutex> lock(sendLock);
+		
 		this->response = response;
 
-		this->notifier.release();
 		hasResponded = true;
+		this->notifier.release();
 	}
 
 
 	void Event::PutResponse(void* response, size_t length) {
+		std::scoped_lock<std::mutex> lock(sendLock);
+
 		this->response.resize(length);
 		memcpy(this->response.data(), response, length);
 
-		this->notifier.release();
 		hasResponded = true;
+		this->notifier.release();
 	}
 
 	bool Event::HasResponse() {
+		std::scoped_lock<std::mutex> lock(recvLock);
+
 		return this->hasResponded;
 	}
 
 	void Event::WaitResponse() {
+		std::scoped_lock<std::mutex> lock(recvLock);
+
 		if (!hasResponded) {
 			this->notifier.acquire();
 		}

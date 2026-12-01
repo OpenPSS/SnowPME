@@ -76,10 +76,11 @@ namespace Sce::Pss::Core {
 		}
 
 		size_t AddRef() {
-			return this->totalReferences++;
+			return ++this->totalReferences;
 		}
 		
 		size_t RemoveRef() {
+			if(this->totalReferences > 0) return --this->totalReferences;
 			return this->totalReferences;
 		}
 

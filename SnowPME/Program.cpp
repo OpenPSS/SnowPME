@@ -40,7 +40,6 @@ namespace SnowPME {
 
 		}
 
-
 		this->threadRunning = false;
 	}
 
@@ -125,6 +124,7 @@ namespace SnowPME {
 			if (Application::IsRunning()) {
 				ApplicationEvent::ProcessEvent();
 			}
+
 		}
 
 		Window::Delete();

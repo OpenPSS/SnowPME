@@ -25,7 +25,9 @@ namespace Sce::Pss::Core {
 
 		PsmMutexObject() = default;
 		virtual ~PsmMutexObject() {
-			delete this->objectLock;
+			if(this->objectLock->try_lock()) this->objectLock->unlock(); // unlock if its being deleted.
+
+			if(this->objectLock != nullptr) delete this->objectLock;
 			this->objectLock = nullptr;
 		}
 	};

@@ -10,7 +10,7 @@ using namespace Shared::String;
 
 namespace Sce::Pss::Core::Memory {
 	std::unordered_map<std::string, std::shared_ptr<HeapAllocator>> HeapAllocator::heapList;
-	size_t HeapAllocator::freeMemory = 0x6000000;
+	std::atomic<size_t> HeapAllocator::freeMemory = 0x6000000;
 
 	HeapAllocator::HeapAllocator(size_t heapSize, const std::string& heapName) {
 		this->HeapName = heapName;
@@ -72,7 +72,7 @@ namespace Sce::Pss::Core::Memory {
 #endif
 
 		Logger::Debug("Fake malloc'ing 0x" + Format::Hex(size) + " bytes");
-		LOCK_GUARD_STATIC();
+
 		if (HeapAllocator::freeMemory < size)
 			return false;
 
@@ -86,8 +86,6 @@ namespace Sce::Pss::Core::Memory {
 #endif
 		Logger::Debug("Fake free'ing 0x" + Format::Hex(size) + " bytes");
 
-
-		LOCK_GUARD_STATIC();
 		HeapAllocator::freeMemory += size;
 		return size;
 	}

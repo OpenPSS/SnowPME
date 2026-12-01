@@ -19,8 +19,11 @@ namespace Shared::Windowing {
 		uint32_t uid = rand();
 		std::vector<std::byte> arguments;
 		std::vector<std::byte> response;
+
+		std::mutex recvLock;
+		std::mutex sendLock;
 		std::binary_semaphore notifier{0};
-		std::atomic<bool> hasResponded = false;
+		bool hasResponded = false;
 	public:
 		uint32_t Uid();
 		EventType TypeID();
