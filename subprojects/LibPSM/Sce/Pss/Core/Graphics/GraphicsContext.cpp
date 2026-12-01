@@ -281,7 +281,8 @@ namespace Sce::Pss::Core::Graphics {
 										pointer += stride * this->unk24;
 
 									glVertexAttribPointer(attribLocation, vectorWidth, formatVectorType, formatVectorNormalized, stride, (void*)pointer);
-									if(HaveExtension(GraphicsExtension::InstancedArrays)) glVertexAttribDivisorEXT(attribLocation, vertexBuffer->InstDivisor);
+									if (HaveExtension(GraphicsExtension::InstancedArrays)) glVertexAttribDivisorEXT(attribLocation, vertexBuffer->InstDivisor);
+									else Logger::Debug("MISSING: InstancedArrays extension; InstDivisor = " + Format::Hex(vertexBuffer->InstDivisor));
 									glEnableVertexAttribArray(attribLocation);
 
 									disableMask |= 1 << attribLocation;
@@ -745,12 +746,57 @@ namespace Sce::Pss::Core::Graphics {
 		return GraphicsContext::capsState;
 	}
 
+	const char* GraphicsContext::ExtensionToName(GraphicsExtension ext) {
+		switch (ext) {
+			case GraphicsExtension::None:
+			return "GraphicsExtension::None";
+			case GraphicsExtension::DepthTexture:
+				return "GraphicsExtension::DepthTexture";
+			case GraphicsExtension::Texture3D:
+				return "GraphicsExtension::Texture3D";
+			case GraphicsExtension::TextureNpot:
+				return "GraphicsExtension::TextureNpot";
+			case GraphicsExtension::TextureFilterAnisotropic:
+				return "GraphicsExtension::TextureFilterAnisotropic";
+			case GraphicsExtension::Rgb8Rgba8:
+				return "GraphicsExtension::Rgb8Rgba8";
+			case GraphicsExtension::Depth24:
+				return "GraphicsExtension::Depth24";
+			case GraphicsExtension::Depth32:
+				return "GraphicsExtension::Depth32";
+			case GraphicsExtension::PackedDepthStencil:
+				return "GraphicsExtension::PackedDepthStencil";
+			case GraphicsExtension::VertexHalfFloat:
+				return "GraphicsExtension::VertexHalfFloat";
+			case GraphicsExtension::Vertex1010102:
+				return "GraphicsExtension::Vertex1010102";
+			case GraphicsExtension::TextureFloat:
+				return "GraphicsExtension::TextureFloat";
+			case GraphicsExtension::TextureHalfFloat:
+				return "GraphicsExtension::TextureHalfFloat";
+			case GraphicsExtension::TextureFloatLinear:
+				return "GraphicsExtension::TextureFloatLinear";
+			case GraphicsExtension::TextureHalfFloatLinear:
+				return "GraphicsExtension::TextureHalfFloatLinear";
+			case GraphicsExtension::Texture2101010Rev:
+				return "GraphicsExtension::Texture2101010Rev";
+			case GraphicsExtension::TextureNPot2DMipMap:
+				return "GraphicsExtension::TextureNPot2DMipMap";
+			case GraphicsExtension::DrawInstanced:
+				return "GraphicsExtension::DrawInstanced";
+			case GraphicsExtension::InstancedArrays:
+				return "GraphicsExtension::InstancedArrays";
+			default:
+				return "unknown extension";
+		}
+
+	}
 	bool GraphicsContext::HaveExtension(GraphicsExtension ext)
 	{
 		if ((GetCaps().Extension & ext) != GraphicsExtension::None) {
 			return true;
 		}
-		Logger::Warn("Lacking OpenGL Extension: " + Format::Hex(static_cast<uint32_t>(ext)));
+		Logger::Warn("You are lacking required OpenGL Extension: " + std::string(ExtensionToName(ext)));
 		return false;
 	}
 
