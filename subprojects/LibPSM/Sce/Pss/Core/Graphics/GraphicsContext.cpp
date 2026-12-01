@@ -282,7 +282,7 @@ namespace Sce::Pss::Core::Graphics {
 
 									glVertexAttribPointer(attribLocation, vectorWidth, formatVectorType, formatVectorNormalized, stride, (void*)pointer);
 									if (HaveExtension(GraphicsExtension::InstancedArrays)) glVertexAttribDivisorEXT(attribLocation, vertexBuffer->InstDivisor);
-									else Logger::Debug("MISSING: InstancedArrays extension; InstDivisor = " + Format::Hex(vertexBuffer->InstDivisor));
+									else Logger::Warn("InstDivisor = " + Format::Hex(vertexBuffer->InstDivisor));
 									glEnableVertexAttribArray(attribLocation);
 
 									disableMask |= 1 << attribLocation;
