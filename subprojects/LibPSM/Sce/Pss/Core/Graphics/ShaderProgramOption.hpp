@@ -11,7 +11,7 @@ namespace Sce::Pss::Core::Graphics {
 
 
 	public:
-
+		int unk1 = 0;
 		ShaderProgramOption();
 		~ShaderProgramOption();
 	};

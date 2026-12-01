@@ -325,13 +325,13 @@ namespace Sce::Pss::Core::Graphics {
 
 				if (Uniforms[idx].ESize < size)
 					Uniforms[idx].ESize = size;
+
+				Logger::Debug("Uniforms[" + Format::Hex(idx) + "].Location // " + Format::Hex(Uniforms[idx].Location));
+				Logger::Debug("Uniforms[" + Format::Hex(idx) + "].Index // " + Format::Hex(Uniforms[idx].Index));
+				Logger::Debug("Uniforms[" + Format::Hex(idx) + "].Size // " + Format::Hex(Uniforms[idx].Size));
+				Logger::Debug("Uniforms[" + Format::Hex(idx) + "].ESize // " + Format::Hex(Uniforms[idx].ESize));
+
 			}
-
-
-			Logger::Debug("Uniforms[" + Format::Hex(idx) + "].Location // " + Format::Hex(Uniforms[idx].Location));
-			Logger::Debug("Uniforms[" + Format::Hex(idx) + "].Index // " + Format::Hex(Uniforms[idx].Index));
-			Logger::Debug("Uniforms[" + Format::Hex(idx) + "].Size // " + Format::Hex(Uniforms[idx].Size));
-			Logger::Debug("Uniforms[" + Format::Hex(idx) + "].ESize // " + Format::Hex(Uniforms[idx].ESize));
 		}
 		
 		// attributes ...
@@ -357,12 +357,14 @@ namespace Sce::Pss::Core::Graphics {
 
 				if (this->Attributes[idx].ESize < size)
 					this->Attributes[idx].ESize = size;
+
+				Logger::Debug("Attributes[" + Format::Hex(idx) + "].Location // " + Format::Hex(this->Attributes[idx].Location));
+				Logger::Debug("Attributes[" + Format::Hex(idx) + "].Index // " + Format::Hex(this->Attributes[idx].Index));
+				Logger::Debug("Attributes[" + Format::Hex(idx) + "].Size // " + Format::Hex(this->Attributes[idx].Size));
+				Logger::Debug("Attributes[" + Format::Hex(idx) + "].ESize // " + Format::Hex(this->Attributes[idx].ESize));
+
 			}
 
-			Logger::Debug("Attributes[" + Format::Hex(idx) + "].Location // " + Format::Hex(this->Attributes[idx].Location));
-			Logger::Debug("Attributes[" + Format::Hex(idx) + "].Index // " + Format::Hex(this->Attributes[idx].Index));
-			Logger::Debug("Attributes[" + Format::Hex(idx) + "].Size // " + Format::Hex(this->Attributes[idx].Size));
-			Logger::Debug("Attributes[" + Format::Hex(idx) + "].ESize // " + Format::Hex(this->Attributes[idx].ESize));
 		}
 
 		return 1;
@@ -370,8 +372,23 @@ namespace Sce::Pss::Core::Graphics {
 
 	int ShaderProgram::CheckSamplers()
 	{
-		UNIMPLEMENTED();
+		Logger::Todo("CheckSamplers is unimplemented, but we're returning true anyway, to see how far we get.");
+		return 1;
+
 	}
+
+	int ShaderProgram::CheckConstants(ShaderProgramOption* option)
+	{
+		Logger::Todo("CheckConstants is unimplemented, but we're returning true anyway, to see how far we get.");
+		return 1;
+	}
+
+	int ShaderProgram::WriteConstants(std::string& source, int* constants)
+	{
+		Logger::Todo("WriteConstants is unimplemented, but we're returning true anyway, to see how far we get.");
+		return 1;
+	}
+
 
 
 	int ShaderProgram::LoadProgram(uint8_t* vertexShaderBuf, int vertexShaderSz, uint8_t* fragmentShaderBuf, int fragmentShaderSz, ShaderProgramOption* option) {
@@ -391,8 +408,15 @@ namespace Sce::Pss::Core::Graphics {
 
 			}
 
+			int vconstants, fconstants = 0;
+
 			bool chk = cgxFile->GetVertexUniformsBuf() == cgxFile->GetFragmentUniformsBuf();
-			if (this->ParseParams(cgxFile->VertexVariants.get(), ShaderType::Vertex, chk) && this->ParseParams(cgxFile->FragmentVariants.get(), ShaderType::Fragment, chk)) {
+			if (!(this->ParseParams(cgxFile->VertexVariants.get(), ShaderType::Vertex, chk) && 
+				this->ParseParams(cgxFile->FragmentVariants.get(), ShaderType::Fragment, chk) &&
+				(!option || !option->unk1 || this->CheckConstants(option)) &&
+				WriteConstants(vertexSrc, &vconstants) && 
+				WriteConstants(fragmentSrc, &fconstants)
+			)){
 				return 0;
 			}
 		}
@@ -412,7 +436,11 @@ namespace Sce::Pss::Core::Graphics {
 		}
 
 
-		this->GLHandle = glCreateProgram();
+		int glProgram = glCreateProgram();
+		if (glProgram == 0) {
+			SetError(PSM_ERROR_COMMON_OUT_OF_MEMORY);
+			return 0;
+		}
 
 		// in pure OGL, we have to append a version number to the start of the GL Shaders
 		// this is not required in GLES; as 100 has the features we need already;
@@ -425,6 +453,7 @@ namespace Sce::Pss::Core::Graphics {
 		int compileFragmentShader = LoadShader(GL_FRAGMENT_SHADER, this->fragmentSrc.c_str());
 		if (compileFragmentShader == 0)
 		{
+			glDeleteProgram(glProgram);
 			this->SetError(PSM_ERROR_GRAPHICS_SYSTEM);
 			return 0;
 		}
@@ -432,26 +461,30 @@ namespace Sce::Pss::Core::Graphics {
 		int compileVertexShader = LoadShader(GL_VERTEX_SHADER, this->vertexSrc.c_str());
 		if (compileVertexShader == 0)
 		{
+			glDeleteProgram(glProgram);
+			glDeleteShader(compileVertexShader);
 			this->SetError(PSM_ERROR_GRAPHICS_SYSTEM);
 			return 0;
 		}
 
-		glAttachShader(this->GLHandle, compileFragmentShader);
-		glAttachShader(this->GLHandle, compileVertexShader);
+		glAttachShader(glProgram, compileFragmentShader);
+		glAttachShader(glProgram, compileVertexShader);
 
-		glLinkProgram(this->GLHandle);
+		glLinkProgram(glProgram);
 
 		glDeleteShader(compileFragmentShader);
 		glDeleteShader(compileVertexShader);
 
 		int status = 0;
-		glGetProgramiv(this->GLHandle, GL_LINK_STATUS, &status);
+		glGetProgramiv(glProgram, GL_LINK_STATUS, &status);
 
 		if (status) {
+			this->GLHandle = glProgram;
 			if (CheckParameters() && CheckSamplers()) {
-				return this->GLHandle;
+				return glProgram;
 			}
 			else {
+				Logger::Error("Paramaters and/or Samplers are invalid.");
 				glDeleteProgram(this->GLHandle);
 				this->GLHandle = 0;
 				return 0;
@@ -472,12 +505,11 @@ namespace Sce::Pss::Core::Graphics {
 				log[sz] = 0;
 				ExceptionInfo::AddMessage(log);
 
-
 				HeapAllocator::UniqueObject()->sce_psm_free(log);
 			}
 
 			glDeleteProgram(this->GLHandle);
-			return PSM_ERROR_NO_ERROR;
+			return 0;
 		}
 	}
 
@@ -556,6 +588,7 @@ namespace Sce::Pss::Core::Graphics {
 
 		this->vertexCgxLen = vertexShaderSz;
 		this->fragmentCgxLen = fragmentShaderSz;
+		
 
 		if (this->GetError() == PSM_ERROR_NO_ERROR) {
 			this->GLHandle = this->LoadProgram(this->vertexCgx, this->vertexCgxLen, this->fragmentCgx, this->fragmentCgxLen, nullptr);
@@ -883,5 +916,6 @@ namespace Sce::Pss::Core::Graphics {
 		return PSM_ERROR_NO_ERROR;
 
 	}
+
 
 }

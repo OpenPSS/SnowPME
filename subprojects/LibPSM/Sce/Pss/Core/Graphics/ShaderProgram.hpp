@@ -69,6 +69,9 @@ namespace Sce::Pss::Core::Graphics {
 		int SetAttributeStream(int index, int stream);
 		int SetUniformValue(int index, void* value, int vectorsize, Sce::Pss::Core::Graphics::CGX::ShaderUniformType type, int offset, int stream, int count);
 		
+		int CheckConstants(ShaderProgramOption* option);
+		int WriteConstants(std::string& source, int* constants);
+
 		static int GetUniformTypeVectorSize(Sce::Pss::Core::Graphics::CGX::ShaderUniformType type);
 
 		std::vector<ProgramUniform> Uniforms;

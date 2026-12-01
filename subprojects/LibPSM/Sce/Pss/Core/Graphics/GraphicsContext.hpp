@@ -105,8 +105,6 @@ namespace Sce::Pss::Core::Graphics {
 		PixelFormat ColorFormat = PixelFormat::None;
 		PixelFormat DepthFormat = PixelFormat::None;
 		MultiSampleMode SampleMode = MultiSampleMode::None;
-
-		std::string Extensions = "";
 		std::string Renderer = "";
 
 		// actual graphics handling ..
@@ -114,6 +112,7 @@ namespace Sce::Pss::Core::Graphics {
 		GraphicsUpdate NotifyUpdateData(GraphicsUpdate updateDataFlag);
 
 		static GraphicsCapsState& GetCaps();
+		static bool HaveExtension(GraphicsExtension ext);
 		
 		// actually draw
 		int DrawArrays(DrawMode mode, int first, int count, int repeat);

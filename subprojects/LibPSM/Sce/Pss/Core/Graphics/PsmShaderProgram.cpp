@@ -120,7 +120,6 @@ namespace Sce::Pss::Core::Graphics {
 			return PSM_ERROR_COMMON_INVALID_OPERATION;
 		}
 
-
 		if (!ShaderProgram::CheckHandle(handle)) {
 			return PSM_ERROR_COMMON_OBJECT_DISPOSED;
 		};
@@ -136,7 +135,6 @@ namespace Sce::Pss::Core::Graphics {
 			ExceptionInfo::AddMessage("Sce.PlayStation.Core.Graphics cannot be accessed by multiple theads\n");
 			return PSM_ERROR_COMMON_INVALID_OPERATION;
 		}
-
 
 		if (!ShaderProgram::CheckHandle(handle)) {
 			return PSM_ERROR_COMMON_OBJECT_DISPOSED;

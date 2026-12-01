@@ -173,6 +173,7 @@ namespace Sce::Pss::Core::Graphics {
 				return sizeof(ubyte);
 		}
 		UNREACHABLE();
+		return 0;
 	}
 	ElementType VertexBuffer::GetFormatElementType(VertexFormat format) {
 		switch (format) {

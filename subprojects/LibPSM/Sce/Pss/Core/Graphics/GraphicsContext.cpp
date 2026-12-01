@@ -281,12 +281,11 @@ namespace Sce::Pss::Core::Graphics {
 										pointer += stride * this->unk24;
 
 									glVertexAttribPointer(attribLocation, vectorWidth, formatVectorType, formatVectorNormalized, stride, (void*)pointer);
-									glVertexAttribDivisorEXT(attribLocation, vertexBuffer->InstDivisor);
+									if(HaveExtension(GraphicsExtension::InstancedArrays)) glVertexAttribDivisorEXT(attribLocation, vertexBuffer->InstDivisor);
 									glEnableVertexAttribArray(attribLocation);
 
 									disableMask |= 1 << attribLocation;
 									enableMask |= 1;
-
 								}
 							}
 						}
@@ -746,6 +745,15 @@ namespace Sce::Pss::Core::Graphics {
 		return GraphicsContext::capsState;
 	}
 
+	bool GraphicsContext::HaveExtension(GraphicsExtension ext)
+	{
+		if ((GetCaps().Extension & ext) != GraphicsExtension::None) {
+			return true;
+		}
+		Logger::Warn("Lacking OpenGL Extension: " + Format::Hex(static_cast<uint32_t>(ext)));
+		return false;
+	}
+
 	GraphicsContext::GraphicsContext(int width, int height, PixelFormat colorFormat, PixelFormat depthFormat, MultiSampleMode multiSampleMode) {
 
 		this->Width = width;
@@ -821,12 +829,7 @@ namespace Sce::Pss::Core::Graphics {
 
 		char* glExtensions = (char*)glGetString(GL_EXTENSIONS);
 
-		if(glExtensions == NULL)
-			this->Extensions = std::string();
-		else
-			this->Extensions = std::string(glExtensions);
-
-		std::vector<std::string> extensionList = Format::Split(this->Extensions, " ");
+		std::vector<std::string> extensionList = Format::Split(glExtensions == NULL ? "" : std::string(glExtensions), " ");
 
 		char* glVendor = (char*)glGetString(GL_VENDOR);
 		char* glRenderer = (char*)glGetString(GL_RENDERER);
