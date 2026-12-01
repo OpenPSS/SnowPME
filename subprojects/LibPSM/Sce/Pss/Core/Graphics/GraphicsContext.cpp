@@ -328,7 +328,7 @@ namespace Sce::Pss::Core::Graphics {
 						if (location || (vertexBuffer = setVerticies(this->indexCount, value)) == nullptr)
 						{
 							glVertexAttrib4f(location, value.X, value.Y, value.Z, value.W);
-		                }
+						}
 						else
 						{
 							OpenGL::SetVertexBuffer(vertexBuffer);

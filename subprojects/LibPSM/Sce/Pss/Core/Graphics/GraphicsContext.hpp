@@ -113,7 +113,7 @@ namespace Sce::Pss::Core::Graphics {
 
 		static GraphicsCapsState& GetCaps();
 		static bool HaveExtension(GraphicsExtension ext);
-		static const char* GraphicsContext::ExtensionToName(GraphicsExtension ext);
+		static const char* ExtensionToName(GraphicsExtension ext);
 
 		// actually draw
 		int DrawArrays(DrawMode mode, int first, int count, int repeat);
