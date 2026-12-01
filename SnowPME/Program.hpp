@@ -11,7 +11,7 @@ namespace SnowPME {
 	private:
 		void progThreadFunc();
 		void guiThreadFunc();
-		bool threadRunning = false;
+		std::atomic<bool> threadRunning = false;
 		std::atomic<int> exitCode = 0;
 
 		std::string programPath;
