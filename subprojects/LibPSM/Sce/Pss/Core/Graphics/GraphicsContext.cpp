@@ -348,7 +348,7 @@ namespace Sce::Pss::Core::Graphics {
 			
 			uint32_t mask = this->disableMask & ~disableMask;
 			this->disableMask = disableMask;
-			for (int i = 0; mask != 0; mask >>= 1) {
+			for (int i = 0; mask != 0; mask >>= 1, i++) {
 				if((mask & 1) != 0) glDisableVertexAttribArray(i);
 			}
 
