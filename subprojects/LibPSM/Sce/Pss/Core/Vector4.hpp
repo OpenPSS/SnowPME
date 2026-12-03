@@ -1,6 +1,7 @@
 #ifndef LIB_PSS_VECTOR4_H
 #define LIB_PSS_VECTOR4_H
 #include <string>
+#include <cstring>
 
 namespace Sce::Pss::Core {
 	typedef struct Vector4 {
