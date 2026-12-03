@@ -333,7 +333,7 @@ namespace Sce::Pss::Core::Graphics {
 						}
 					}
 
-					enableMask = _rotl(enableMask, 1);
+					enableMask = std::rotl<uint32_t>(enableMask, 1);
 				}
 			}
 			
