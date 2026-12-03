@@ -42,6 +42,14 @@ namespace Sce::Pss::Core::Graphics {
 		const int vertexBufferHandleOffset = 4;
 		const int textureHandleOffset = 8;
 
+		static VertexBuffer* g_VertexStorage;
+		static int g_IndexCount;
+		static Vector4 g_Vector;
+		static GraphicsCapsState g_capsState;
+		static int g_FrameCount;
+		static const Vector4 g_nullVector;
+
+
 		static const GLenum glEnableModes[0x7];
 		static const GLenum glStencilOps[0x8];
 		static const GLenum glDepthFuncs[0x8];
@@ -63,7 +71,6 @@ namespace Sce::Pss::Core::Graphics {
 
 		int cullFaceBits = 0;
 
-		int frameCount = 0;
 		int indexCount = 0;
 		int vertexCount = 0;
 		int numScreens = 0;
@@ -83,10 +90,9 @@ namespace Sce::Pss::Core::Graphics {
 		int setCurrentObject(ShaderProgram* program);
 		int setCurrentObject(FrameBuffer* frameBuffer);
 
-		VertexBuffer* setVerticies(int indexCount, Vector4& vector4);
+		VertexBuffer* setVertexStorage(int indexCount, Vector4& vector4);
 		void handleNotifyDataFlags();
 
-		static GraphicsCapsState capsState;
 
 	public:
 		GraphicsContext(int width, int height, PixelFormat colorFormat, PixelFormat depthFormat, MultiSampleMode multiSampleMode);

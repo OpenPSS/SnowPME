@@ -9,6 +9,8 @@ namespace Sce::Pss::Core {
 		float Z;
 		float W;
 	} Vector4;
+
+	inline bool operator==(Vector4 l, Vector4 r) { return (memcmp(&l, &r, sizeof(Vector4)) == 0); };
 }
 
 #endif

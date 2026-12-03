@@ -10,6 +10,7 @@
 #include <glad/glad.h>
 #include <string.h>
 #include <math.h>
+#include <bit>
 
 using namespace Sce::Pss::Core::Threading;
 using namespace Sce::Pss::Core::System;
@@ -19,7 +20,13 @@ using namespace Shared::String;
 
 namespace Sce::Pss::Core::Graphics {
 
-	GraphicsCapsState GraphicsContext::capsState;
+	GraphicsCapsState GraphicsContext::g_capsState;
+
+	const Vector4 GraphicsContext::g_nullVector = { 0 };
+	Vector4 GraphicsContext::g_Vector = { 0 };
+	VertexBuffer* GraphicsContext::g_VertexStorage = nullptr;
+	int GraphicsContext::g_IndexCount = 0;
+	int GraphicsContext::g_FrameCount = 0;
 
 	const GLenum GraphicsContext::glEnableModes[0x7] = { GL_SCISSOR_TEST, GL_CULL_FACE, GL_BLEND, GL_DEPTH_TEST,
 							                           GL_POLYGON_OFFSET_FILL, GL_STENCIL_TEST, GL_DITHER };
@@ -83,10 +90,41 @@ namespace Sce::Pss::Core::Graphics {
 		return result;
 	}
 
-	VertexBuffer* GraphicsContext::setVerticies(int indexCount, Vector4& vector4)
+	VertexBuffer* GraphicsContext::setVertexStorage(int indexCount, Vector4& vector4)
 	{
-		Logger::Todo("implement // GraphicsContext::setVerticies ");
-		return nullptr;
+		if (vector4 == g_nullVector)
+			return nullptr;
+
+		int lastIndexCount = 0;
+		VertexBuffer* vbuf = g_VertexStorage;
+
+		if (g_VertexStorage != nullptr) {
+			lastIndexCount = g_IndexCount;
+		}
+		else {
+			VertexFormat fmt = VertexFormat::Float4;
+			vbuf = VertexBuffer::Create(0xFFFF, 0, &fmt, 1, 0, 0);
+			g_VertexStorage = vbuf;
+			g_IndexCount = 0;
+		}
+
+		if (indexCount > lastIndexCount) {
+			g_IndexCount = indexCount;
+
+			if (indexCount > 0) {
+				g_Vector = vector4;
+			}
+
+			vbuf->SetVerticies(reinterpret_cast<float*>(&g_Vector), 0xFFFF0, 0, 0);
+			vbuf->UpdateData(g_FrameCount);
+
+			return vbuf;
+		}
+		if (vector4 != g_Vector) {
+			g_Vector = vector4;
+		}
+
+		return vbuf;
 	}
 
 	void GraphicsContext::handleNotifyDataFlags()
@@ -95,7 +133,7 @@ namespace Sce::Pss::Core::Graphics {
 			updateNotifyDataFlag = GraphicsUpdate::None;
 
 			for (size_t i = 0; i < vertexBuffers.size(); i++) {
-				if(vertexBuffers[i] != nullptr) vertexBuffers[i]->UpdateData(this->frameCount);
+				if(vertexBuffers[i] != nullptr) vertexBuffers[i]->UpdateData(g_FrameCount);
 			}
 
 			this->UpdateHandles(GraphicsUpdate::VertexBuffer);
@@ -234,6 +272,7 @@ namespace Sce::Pss::Core::Graphics {
 			this->vertexCount = 0xFFFF;
 			int disableMask = 0;
 			int enableMask = 1;
+			int eFlip = 0;
 
 			OpenGL::SetVertexBuffer(vertexBuffer);
 
@@ -269,8 +308,9 @@ namespace Sce::Pss::Core::Graphics {
 									this->indexCount = vertexBuffer->VertexCount;
 								}
 
-								int attribLocation = program->Attributes[attrib].Location; 
-								if (attribLocation >= 0) {
+								
+								int location = program->GetAttributeLocation(attrib);
+								if (location >= 0) {
 									int vectorWidth = VertexBuffer::GetFormatVectorWidth(format);
 									GLenum formatVectorType = OpenGL::GetVertexFormatType(format);
 									GLenum formatVectorNormalized = OpenGL::GetVertexFormatNormalize(format);
@@ -280,23 +320,23 @@ namespace Sce::Pss::Core::Graphics {
 									if (vertexBuffer->InstDivisor)
 										pointer += stride * this->unk24;
 
-									glVertexAttribPointer(attribLocation, vectorWidth, formatVectorType, formatVectorNormalized, stride, (void*)pointer);
-									if (HaveExtension(GraphicsExtension::InstancedArrays)) glVertexAttribDivisorEXT(attribLocation, vertexBuffer->InstDivisor);
-									else Logger::Warn("InstDivisor = " + Format::Hex(vertexBuffer->InstDivisor));
-									glEnableVertexAttribArray(attribLocation);
+									glVertexAttribPointer(location, vectorWidth, formatVectorType, formatVectorNormalized, stride, (void*)pointer);
+									if (HaveExtension(GraphicsExtension::InstancedArrays)) glVertexAttribDivisorEXT(location, vertexBuffer->InstDivisor);
+									else ASSERT(vertexBuffer->InstDivisor == 0)
 
-									disableMask |= 1 << attribLocation;
-									enableMask |= 1;
+									glEnableVertexAttribArray(location);
+
+									disableMask |= 1 << location;
+									eFlip |= enableMask;
 								}
 							}
 						}
 					}
 
-					enableMask <<= 1;
+					enableMask = _rotl(enableMask, 1);
 				}
 			}
 			
-			VertexBuffer* currentVb = nullptr;
 			for (int i = 0; i < 4; i++) {
 				this->currentVertexBuffer = this->vertexBuffers[i];
 
@@ -305,16 +345,14 @@ namespace Sce::Pss::Core::Graphics {
 					this->indexCount = this->vertexBuffers[i]->IndexCount;
 				}
 			}
-
-			int mask = this->disableMask & ~disableMask;
+			
+			uint32_t mask = this->disableMask & ~disableMask;
 			this->disableMask = disableMask;
-			for (int i = 0; mask != 0; i++) {
-				mask >>= 1;
+			for (int i = 0; mask != 0; mask >>= 1) {
 				if((mask & 1) != 0) glDisableVertexAttribArray(i);
 			}
 
-			mask = ~enableMask;
-			for (int i = 0, bit = mask & ((1 << numAttributes) - 1); bit != 0; bit >>= 1, i++)
+			for (int i = 0, bit = ~eFlip & ((1 << numAttributes) - 1); bit != 0; bit >>= 1, i++)
 			{
 				if ((bit & 1) != 0)
 				{
@@ -322,10 +360,8 @@ namespace Sce::Pss::Core::Graphics {
 					if (location >= 0)
 					{
 						Vector4 value = program->GetAttributeValue(i);
-						//if (!value == 0)
-						//	value = (Vector4){ 0 };
 
-						if (location || (vertexBuffer = setVerticies(this->indexCount, value)) == nullptr)
+						if (location || (vertexBuffer = setVertexStorage(this->indexCount, value)) == nullptr)
 						{
 							glVertexAttrib4f(location, value.X, value.Y, value.Z, value.W);
 						}
@@ -438,7 +474,7 @@ namespace Sce::Pss::Core::Graphics {
 		this->BeginFrame();
 		
 		// increment the frame counter
-		this->frameCount++;
+		this->g_FrameCount++;
 
 		if (this->numScreens >= 2) {
 			glDisable(GL_SCISSOR_TEST);
@@ -743,7 +779,7 @@ namespace Sce::Pss::Core::Graphics {
 
 
 	GraphicsCapsState& GraphicsContext::GetCaps() {
-		return GraphicsContext::capsState;
+		return GraphicsContext::g_capsState;
 	}
 
 	const char* GraphicsContext::ExtensionToName(GraphicsExtension ext) {
@@ -857,21 +893,21 @@ namespace Sce::Pss::Core::Graphics {
 
 		// Populate capsState
 
-		glGetIntegerv(GL_MAX_VIEWPORT_DIMS, &capsState.MaxViewportWidth);
-		glGetIntegerv(GL_MAX_TEXTURE_SIZE, &capsState.MaxTextureSize);
-		glGetIntegerv(GL_MAX_CUBE_MAP_TEXTURE_SIZE, &capsState.MaxCubeMapTextureSize);
-		glGetIntegerv(GL_MAX_RENDERBUFFER_SIZE, &capsState.MaxRenderbufferSize);
-		glGetIntegerv(GL_MAX_VERTEX_UNIFORM_VECTORS, &capsState.MaxVertexUniformVectors);
-		glGetIntegerv(GL_MAX_FRAGMENT_UNIFORM_VECTORS, &capsState.MaxFragmentUniformVectors);
-		glGetIntegerv(GL_MAX_VERTEX_ATTRIBS, &capsState.MaxVertexAttribs);
-		glGetIntegerv(GL_MAX_VARYING_VECTORS, &capsState.MaxVaryingVectors);
-		glGetIntegerv(GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS, &capsState.MaxCombinedTextureImageUnits);
-		glGetIntegerv(GL_MAX_TEXTURE_IMAGE_UNITS, &capsState.MaxTextureImageUnits);
-		glGetIntegerv(GL_MAX_VERTEX_TEXTURE_IMAGE_UNITS, &capsState.MaxVertexTextureImageUnits);
+		glGetIntegerv(GL_MAX_VIEWPORT_DIMS, &g_capsState.MaxViewportWidth);
+		glGetIntegerv(GL_MAX_TEXTURE_SIZE, &g_capsState.MaxTextureSize);
+		glGetIntegerv(GL_MAX_CUBE_MAP_TEXTURE_SIZE, &g_capsState.MaxCubeMapTextureSize);
+		glGetIntegerv(GL_MAX_RENDERBUFFER_SIZE, &g_capsState.MaxRenderbufferSize);
+		glGetIntegerv(GL_MAX_VERTEX_UNIFORM_VECTORS, &g_capsState.MaxVertexUniformVectors);
+		glGetIntegerv(GL_MAX_FRAGMENT_UNIFORM_VECTORS, &g_capsState.MaxFragmentUniformVectors);
+		glGetIntegerv(GL_MAX_VERTEX_ATTRIBS, &g_capsState.MaxVertexAttribs);
+		glGetIntegerv(GL_MAX_VARYING_VECTORS, &g_capsState.MaxVaryingVectors);
+		glGetIntegerv(GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS, &g_capsState.MaxCombinedTextureImageUnits);
+		glGetIntegerv(GL_MAX_TEXTURE_IMAGE_UNITS, &g_capsState.MaxTextureImageUnits);
+		glGetIntegerv(GL_MAX_VERTEX_TEXTURE_IMAGE_UNITS, &g_capsState.MaxVertexTextureImageUnits);
 
-		glGetFloatv(GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT, &capsState.MaxTextureMaxAnisotropy);
-		glGetFloatv(GL_ALIASED_LINE_WIDTH_RANGE, &capsState.MinAliasedLineWidth);
-		glGetFloatv(GL_ALIASED_POINT_SIZE_RANGE, &capsState.MinAliasedPointSize);
+		glGetFloatv(GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT, &g_capsState.MaxTextureMaxAnisotropy);
+		glGetFloatv(GL_ALIASED_LINE_WIDTH_RANGE, &g_capsState.MinAliasedLineWidth);
+		glGetFloatv(GL_ALIASED_POINT_SIZE_RANGE, &g_capsState.MinAliasedPointSize);
 
 		char* glExtensions = (char*)glGetString(GL_EXTENSIONS);
 
@@ -944,33 +980,33 @@ namespace Sce::Pss::Core::Graphics {
 				gext |= GraphicsExtension::InstancedArrays;
 
 		}
-		if (capsState.MaxTextureSize > 0x800)
-			capsState.MaxTextureSize = 0x800;
-		if (capsState.MaxCubeMapTextureSize > 0x800)
-			capsState.MaxCubeMapTextureSize = 0x800;
-		if (capsState.MaxRenderbufferSize > 0x800)
-			capsState.MaxRenderbufferSize = 0x800;
-		if (capsState.MaxVertexUniformVectors > 0x80)
-			capsState.MaxVertexUniformVectors = 0x80;
-		if (capsState.MaxFragmentUniformVectors > 0x40)
-			capsState.MaxFragmentUniformVectors = 0x40;
-		if (capsState.MaxVertexAttribs > 0x8)
-			capsState.MaxVertexAttribs = 0x8;
-		if (capsState.MaxVaryingVectors > 0x8)
-			capsState.MaxVaryingVectors = 0x8;
-		if (capsState.MaxCombinedTextureImageUnits > 0x8)
-			capsState.MaxCombinedTextureImageUnits = 0x8;
-		if (capsState.MaxTextureImageUnits > 0x8)
-			capsState.MaxTextureImageUnits = 0x8;
-		if (capsState.MaxVertexTextureImageUnits > 0x0)
-			capsState.MaxVertexTextureImageUnits = 0x0;
+		if (g_capsState.MaxTextureSize > 0x800)
+			g_capsState.MaxTextureSize = 0x800;
+		if (g_capsState.MaxCubeMapTextureSize > 0x800)
+			g_capsState.MaxCubeMapTextureSize = 0x800;
+		if (g_capsState.MaxRenderbufferSize > 0x800)
+			g_capsState.MaxRenderbufferSize = 0x800;
+		if (g_capsState.MaxVertexUniformVectors > 0x80)
+			g_capsState.MaxVertexUniformVectors = 0x80;
+		if (g_capsState.MaxFragmentUniformVectors > 0x40)
+			g_capsState.MaxFragmentUniformVectors = 0x40;
+		if (g_capsState.MaxVertexAttribs > 0x8)
+			g_capsState.MaxVertexAttribs = 0x8;
+		if (g_capsState.MaxVaryingVectors > 0x8)
+			g_capsState.MaxVaryingVectors = 0x8;
+		if (g_capsState.MaxCombinedTextureImageUnits > 0x8)
+			g_capsState.MaxCombinedTextureImageUnits = 0x8;
+		if (g_capsState.MaxTextureImageUnits > 0x8)
+			g_capsState.MaxTextureImageUnits = 0x8;
+		if (g_capsState.MaxVertexTextureImageUnits > 0x0)
+			g_capsState.MaxVertexTextureImageUnits = 0x0;
 
-		if (capsState.MaxAliasedLineWidth > 8.0)
-			capsState.MaxAliasedLineWidth = 8.0;
-		if (capsState.MaxAliasedPointSize > 128.0)
-			capsState.MaxAliasedPointSize = 128.0;
+		if (g_capsState.MaxAliasedLineWidth > 8.0)
+			g_capsState.MaxAliasedLineWidth = 8.0;
+		if (g_capsState.MaxAliasedPointSize > 128.0)
+			g_capsState.MaxAliasedPointSize = 128.0;
 
-		capsState.Extension = (gext & (GraphicsExtension::TextureFilterAnisotropic |
+		g_capsState.Extension = (gext & (GraphicsExtension::TextureFilterAnisotropic |
 										GraphicsExtension::Rgb8Rgba8 | 
 										GraphicsExtension::Depth24 | 
 										GraphicsExtension::PackedDepthStencil | 
