@@ -450,16 +450,17 @@ namespace Sce::Pss::Core::Graphics {
 			this->vertexSrc = "#version 120\r\nprecision mediump float;\r\n" + this->vertexSrc;
 		}
 
-		int compileFragmentShader = LoadShader(GL_FRAGMENT_SHADER, this->fragmentSrc.c_str());
-		if (compileFragmentShader == 0)
+
+		int compileVertexShader = LoadShader(GL_VERTEX_SHADER, this->vertexSrc.c_str());
+		if (compileVertexShader == 0)
 		{
 			glDeleteProgram(glProgram);
 			this->SetError(PSM_ERROR_GRAPHICS_SYSTEM);
 			return 0;
 		}
 
-		int compileVertexShader = LoadShader(GL_VERTEX_SHADER, this->vertexSrc.c_str());
-		if (compileVertexShader == 0)
+		int compileFragmentShader = LoadShader(GL_FRAGMENT_SHADER, this->fragmentSrc.c_str());
+		if (compileFragmentShader == 0)
 		{
 			glDeleteProgram(glProgram);
 			glDeleteShader(compileVertexShader);

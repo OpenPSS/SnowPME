@@ -146,8 +146,8 @@ namespace Sce::Pss::Core::Graphics {
 
 		if (Thread::IsMainThread()) {
 			if (!GraphicsContext::UniqueObjectExists()) return PSM_ERROR_GRAPHICS_SYSTEM;
-			*height = Shared::Config::ScreenHeight(0);
-			*width = Shared::Config::ScreenWidth(0);
+			*height = Shared::Config::GetScreenHeight();
+			*width = Shared::Config::GetScreenWidth();
 			Logger::Debug("width: " + std::to_string(*width) + " height: " + std::to_string(*height));
 			return PSM_ERROR_NO_ERROR;
 		}
@@ -168,8 +168,8 @@ namespace Sce::Pss::Core::Graphics {
 				ImageSize* imgsizes = (ImageSize*)mono_array_addr_with_size(sizes, 0, 1);
 				for (uint32_t i = 0; i < arraySize; i++) {
 
-					int height = Shared::Config::ScreenHeight(i);
-					int width = Shared::Config::ScreenWidth(i);
+					int height = Shared::Config::GetScreenHeight();
+					int width = Shared::Config::GetScreenWidth();
 					Logger::Debug("width(" + std::to_string(i) + ") : " + std::to_string(width) + " height(" + std::to_string(i) + ") : " + std::to_string(height));
 
 					imgsizes[i].Height = height;

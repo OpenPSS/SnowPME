@@ -111,7 +111,7 @@ namespace Sce::Pss::Core::Imaging::Impl {
 		if (this->font != nullptr) {
 			
 			std::u8string txt = String::Encoding::Utf16ToUtf8(text);
-			if (TTF_MeasureString(this->font, (const char*)txt.c_str(), txt.length(), Config::ScreenWidth(0), width, nullptr) == true) {
+			if (TTF_MeasureString(this->font, (const char*)txt.c_str(), txt.length(), Config::GetScreenWidth(), width, nullptr) == true) {
 				return PSM_ERROR_NO_ERROR;
 			}
 			else {

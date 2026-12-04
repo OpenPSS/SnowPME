@@ -38,7 +38,6 @@ namespace Sce::Pss::Core::Graphics {
 		PixelBuffer() = default;
 		~PixelBuffer() = default;
 		uint32_t SetError(int errorCode);
-		bool GetFormatIsValid(PixelFormat format);
 		bool CheckFormatError(PixelFormat format, PixelBufferOption option);
 		bool CheckSizeError(int width, int height, int min, int max);
 		bool CheckFormatSizeError(PixelFormat format, int width, int height);
@@ -50,6 +49,7 @@ namespace Sce::Pss::Core::Graphics {
 		GLenum GLPixelBufferType();
 		GLenum GetDeviceFaceTarget(TextureCubeFace face);
 
+		static bool GetFormatIsValid(PixelFormat format);
 		static bool GetFormatHasDepth(PixelFormat format);
 		static bool GetFormatHasRgb(PixelFormat format);
 		static bool GetFormatHasHalfFloat(PixelFormat format);

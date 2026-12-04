@@ -5,6 +5,8 @@
 #include <Sce/Pss/Core/Graphics/OpenGL.hpp>
 #include <Sce/Pss/Core/Graphics/GraphicsExtension.hpp>
 #include <Sce/Pss/Core/Graphics/ColorMask.hpp>
+#include <Sce/Pss/Core/Graphics/PixelBuffer.hpp>
+#include <Sce/Pss/Core/Graphics/GraphicsResolution.hpp>
 
 #include <LibShared.hpp>
 #include <glad/glad.h>
@@ -17,16 +19,14 @@ using namespace Sce::Pss::Core::System;
 using namespace Shared::Debug;
 using namespace Shared::Windowing;
 using namespace Shared::String;
+using namespace Shared;
 
 namespace Sce::Pss::Core::Graphics {
 
-	GraphicsCapsState GraphicsContext::g_capsState;
-
-	const Vector4 GraphicsContext::g_nullVector = { 0 };
+	const Vector4 GraphicsContext::g_NullVector = { 0 };
 	Vector4 GraphicsContext::g_Vector = { 0 };
 	VertexBuffer* GraphicsContext::g_VertexStorage = nullptr;
 	int GraphicsContext::g_IndexCount = 0;
-	int GraphicsContext::g_FrameCount = 0;
 
 	const GLenum GraphicsContext::glEnableModes[0x7] = { GL_SCISSOR_TEST, GL_CULL_FACE, GL_BLEND, GL_DEPTH_TEST,
 							                           GL_POLYGON_OFFSET_FILL, GL_STENCIL_TEST, GL_DITHER };
@@ -92,7 +92,7 @@ namespace Sce::Pss::Core::Graphics {
 
 	VertexBuffer* GraphicsContext::setVertexStorage(int indexCount, Vector4& vector4)
 	{
-		if (vector4 == g_nullVector)
+		if (vector4 == g_NullVector)
 			return nullptr;
 
 		int lastIndexCount = 0;
@@ -116,7 +116,7 @@ namespace Sce::Pss::Core::Graphics {
 			}
 
 			vbuf->SetVerticies(reinterpret_cast<float*>(&g_Vector), 0xFFFF0, 0, 0);
-			vbuf->UpdateData(g_FrameCount);
+			vbuf->UpdateData(this->frameCount);
 
 			return vbuf;
 		}
@@ -133,11 +133,45 @@ namespace Sce::Pss::Core::Graphics {
 			updateNotifyDataFlag = GraphicsUpdate::None;
 
 			for (size_t i = 0; i < vertexBuffers.size(); i++) {
-				if(vertexBuffers[i] != nullptr) vertexBuffers[i]->UpdateData(g_FrameCount);
+				if(vertexBuffers[i] != nullptr) vertexBuffers[i]->UpdateData(this->frameCount);
 			}
 
 			this->UpdateHandles(GraphicsUpdate::VertexBuffer);
 		}
+	}
+
+	int GraphicsContext::scePssGraphicsGetCurrentResolution(GraphicsResolution* resolution)
+	{
+		if (resolution == nullptr)
+			return PSM_ERROR_INVALID_PARAMETER;
+
+		memset(resolution, 0x00, sizeof(resolution));
+
+		resolution->width = Config::GetScreenWidth();
+		resolution->height = Config::GetScreenHeight();
+
+		return PSM_ERROR_NO_ERROR;
+	}
+
+	int GraphicsContext::scePssGraphicsGetResolutionCount(int* resolutionCount)
+	{
+		if (resolutionCount == nullptr) {
+			return PSM_ERROR_INVALID_PARAMETER;
+		}
+
+		int numResolutions = 1;
+
+		resolutionCount[0] = 0;
+		Logger::Todo("g_resolution_count ?");
+		resolutionCount[1] = numResolutions;
+
+		return PSM_ERROR_NO_ERROR;
+	}
+
+	int GraphicsContext::scePssGraphicsGetResolution(int i, GraphicsResolution* resolution)
+	{
+		UNIMPLEMENTED();
+		return 0;
 	}
 	
 	int GraphicsContext::Update(GraphicsUpdate update, GraphicsState* state, int* handles) {
@@ -474,7 +508,7 @@ namespace Sce::Pss::Core::Graphics {
 		this->BeginFrame();
 		
 		// increment the frame counter
-		this->g_FrameCount++;
+		this->frameCount++;
 
 		if (this->numScreens >= 2) {
 			glDisable(GL_SCISSOR_TEST);
@@ -600,7 +634,7 @@ namespace Sce::Pss::Core::Graphics {
 				glFrontFace(this->glCullFrontFaceModes[(state->cullFace.bits >> 8) & 1]);
 
 				if (state->cullFace.bits & 0xFF)
-					this->cullFaceBits |= 0b10;
+					this->cullFaceBits |= EnableMode::CullFace;
 				else
 					this->cullFaceBits |= 0xFFFFFFFD;
 			}
@@ -752,7 +786,7 @@ namespace Sce::Pss::Core::Graphics {
 				res = this->UpdateHandles(notifyFlag);
 				if (res != PSM_ERROR_NO_ERROR) return res;
 			}
-			
+
 			if (notifyFlag != GraphicsUpdate::None) {
 				res = this->UpdateState(notifyFlag, state);
 				if (res != PSM_ERROR_NO_ERROR) return res;
@@ -779,51 +813,51 @@ namespace Sce::Pss::Core::Graphics {
 
 
 	GraphicsCapsState& GraphicsContext::GetCaps() {
-		return GraphicsContext::g_capsState;
+		return GraphicsContext::UniqueObject()->capsState;
 	}
 
 	const char* GraphicsContext::ExtensionToName(GraphicsExtension ext) {
 		switch (ext) {
-			case GraphicsExtension::None:
+		case GraphicsExtension::None:
 			return "GraphicsExtension::None";
-			case GraphicsExtension::DepthTexture:
-				return "GraphicsExtension::DepthTexture";
-			case GraphicsExtension::Texture3D:
-				return "GraphicsExtension::Texture3D";
-			case GraphicsExtension::TextureNpot:
-				return "GraphicsExtension::TextureNpot";
-			case GraphicsExtension::TextureFilterAnisotropic:
-				return "GraphicsExtension::TextureFilterAnisotropic";
-			case GraphicsExtension::Rgb8Rgba8:
-				return "GraphicsExtension::Rgb8Rgba8";
-			case GraphicsExtension::Depth24:
-				return "GraphicsExtension::Depth24";
-			case GraphicsExtension::Depth32:
-				return "GraphicsExtension::Depth32";
-			case GraphicsExtension::PackedDepthStencil:
-				return "GraphicsExtension::PackedDepthStencil";
-			case GraphicsExtension::VertexHalfFloat:
-				return "GraphicsExtension::VertexHalfFloat";
-			case GraphicsExtension::Vertex1010102:
-				return "GraphicsExtension::Vertex1010102";
-			case GraphicsExtension::TextureFloat:
-				return "GraphicsExtension::TextureFloat";
-			case GraphicsExtension::TextureHalfFloat:
-				return "GraphicsExtension::TextureHalfFloat";
-			case GraphicsExtension::TextureFloatLinear:
-				return "GraphicsExtension::TextureFloatLinear";
-			case GraphicsExtension::TextureHalfFloatLinear:
-				return "GraphicsExtension::TextureHalfFloatLinear";
-			case GraphicsExtension::Texture2101010Rev:
-				return "GraphicsExtension::Texture2101010Rev";
-			case GraphicsExtension::TextureNPot2DMipMap:
-				return "GraphicsExtension::TextureNPot2DMipMap";
-			case GraphicsExtension::DrawInstanced:
-				return "GraphicsExtension::DrawInstanced";
-			case GraphicsExtension::InstancedArrays:
-				return "GraphicsExtension::InstancedArrays";
-			default:
-				return "unknown extension";
+		case GraphicsExtension::DepthTexture:
+			return "GraphicsExtension::DepthTexture";
+		case GraphicsExtension::Texture3D:
+			return "GraphicsExtension::Texture3D";
+		case GraphicsExtension::TextureNpot:
+			return "GraphicsExtension::TextureNpot";
+		case GraphicsExtension::TextureFilterAnisotropic:
+			return "GraphicsExtension::TextureFilterAnisotropic";
+		case GraphicsExtension::Rgb8Rgba8:
+			return "GraphicsExtension::Rgb8Rgba8";
+		case GraphicsExtension::Depth24:
+			return "GraphicsExtension::Depth24";
+		case GraphicsExtension::Depth32:
+			return "GraphicsExtension::Depth32";
+		case GraphicsExtension::PackedDepthStencil:
+			return "GraphicsExtension::PackedDepthStencil";
+		case GraphicsExtension::VertexHalfFloat:
+			return "GraphicsExtension::VertexHalfFloat";
+		case GraphicsExtension::Vertex1010102:
+			return "GraphicsExtension::Vertex1010102";
+		case GraphicsExtension::TextureFloat:
+			return "GraphicsExtension::TextureFloat";
+		case GraphicsExtension::TextureHalfFloat:
+			return "GraphicsExtension::TextureHalfFloat";
+		case GraphicsExtension::TextureFloatLinear:
+			return "GraphicsExtension::TextureFloatLinear";
+		case GraphicsExtension::TextureHalfFloatLinear:
+			return "GraphicsExtension::TextureHalfFloatLinear";
+		case GraphicsExtension::Texture2101010Rev:
+			return "GraphicsExtension::Texture2101010Rev";
+		case GraphicsExtension::TextureNPot2DMipMap:
+			return "GraphicsExtension::TextureNPot2DMipMap";
+		case GraphicsExtension::DrawInstanced:
+			return "GraphicsExtension::DrawInstanced";
+		case GraphicsExtension::InstancedArrays:
+			return "GraphicsExtension::InstancedArrays";
+		default:
+			return "unknown extension";
 		}
 
 	}
@@ -832,13 +866,238 @@ namespace Sce::Pss::Core::Graphics {
 		if ((GetCaps().Extension & ext) != GraphicsExtension::None) {
 			return true;
 		}
-		Logger::Warn("You are lacking required OpenGL Extension: " + std::string(ExtensionToName(ext)));
+		Logger::Warn("You are lacking OpenGL Extension: " + std::string(ExtensionToName(ext)));
 		return false;
+	}
+
+	bool GraphicsContext::InitDevice(int width, int height, PixelFormat colorFormat, PixelFormat depthFormat, MultiSampleMode multiSampleMode) {
+		Logger::Todo("Implement InitDevice");
+
+		UNIMPLEMENTED();
+	}
+
+	int GraphicsContext::CheckDeviceScreen() {
+		if (this->numScreens < 0)
+			this->numScreens = 0;
+
+		GraphicsResolution resolution;
+		scePssGraphicsGetCurrentResolution(&resolution);
+
+		this->Width = resolution.width;
+		this->Height = resolution.height;
+
+		if (this->numScreens >= 2) {
+			UNIMPLEMENTED_MSG("numScreens >= 2");
+		}
+
+		int redBits, greenBits, blueBits, alphaBits, depthBits, stencilBits, samples;
+
+		glGetIntegerv(GL_RED_BITS, &redBits);
+		glGetIntegerv(GL_GREEN_BITS, &greenBits);
+		glGetIntegerv(GL_BLUE_BITS, &blueBits);
+		glGetIntegerv(GL_ALPHA_BITS, &alphaBits);
+		glGetIntegerv(GL_DEPTH_BITS, &depthBits);
+		glGetIntegerv(GL_STENCIL_BITS, &stencilBits);
+		glGetIntegerv(GL_SAMPLES, &samples);
+
+
+		this->DepthFormat = PixelFormat::None;
+		this->SampleMode = MultiSampleMode::None;
+		this->ColorFormat = PixelFormat::Rgb565;
+
+		if (redBits >= 8 && greenBits >= 8 && blueBits >= 8 && alphaBits >= 8)
+			this->ColorFormat = PixelFormat::Rgba;
+
+		if (depthBits >= 16)
+			this->DepthFormat = (stencilBits >= 8) ? PixelFormat::Depth16Stencil8 : PixelFormat::Depth16;
+		if (depthBits >= 24)
+			this->DepthFormat = (stencilBits >= 8) ? PixelFormat::Depth24Stencil8 : PixelFormat::Depth24;
+
+		this->SampleMode = MultiSampleMode::None;
+		if (samples >= 2)
+			this->SampleMode = MultiSampleMode::Msaa2x;
+		if (samples >= 4)
+			this->SampleMode = MultiSampleMode::Msaa4x;
+
+
+		return samples;
+	}
+
+	int GraphicsContext::CheckDeviceCaps()
+	{
+		memset(&this->capsState, 0x00, sizeof(GraphicsCapsState));
+
+		glGetIntegerv(GL_MAX_VIEWPORT_DIMS, &this->capsState.MaxViewportWidth);
+		glGetIntegerv(GL_MAX_TEXTURE_SIZE, &this->capsState.MaxTextureSize);
+		glGetIntegerv(GL_MAX_CUBE_MAP_TEXTURE_SIZE, &this->capsState.MaxCubeMapTextureSize);
+		glGetIntegerv(GL_MAX_RENDERBUFFER_SIZE, &this->capsState.MaxRenderbufferSize);
+		glGetIntegerv(GL_MAX_VERTEX_UNIFORM_VECTORS, &this->capsState.MaxVertexUniformVectors);
+		glGetIntegerv(GL_MAX_FRAGMENT_UNIFORM_VECTORS, &this->capsState.MaxFragmentUniformVectors);
+		glGetIntegerv(GL_MAX_VERTEX_ATTRIBS, &this->capsState.MaxVertexAttribs);
+		glGetIntegerv(GL_MAX_VARYING_VECTORS, &this->capsState.MaxVaryingVectors);
+		glGetIntegerv(GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS, &this->capsState.MaxCombinedTextureImageUnits);
+		glGetIntegerv(GL_MAX_TEXTURE_IMAGE_UNITS, &this->capsState.MaxTextureImageUnits);
+		glGetIntegerv(GL_MAX_VERTEX_TEXTURE_IMAGE_UNITS, &this->capsState.MaxVertexTextureImageUnits);
+
+		glGetFloatv(GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT, &this->capsState.MaxTextureMaxAnisotropy);
+		glGetFloatv(GL_ALIASED_LINE_WIDTH_RANGE, &this->capsState.MinAliasedLineWidth);
+		glGetFloatv(GL_ALIASED_POINT_SIZE_RANGE, &this->capsState.MinAliasedPointSize);
+
+		CLEAR_GL_ERRORS();
+
+		char* glVendor = (char*)glGetString(GL_VENDOR);
+		char* glRenderer = (char*)glGetString(GL_RENDERER);
+		char* glVersion = (char*)glGetString(GL_VERSION);
+		char* glslVersion = (char*)glGetString(GL_SHADING_LANGUAGE_VERSION);
+
+		Logger::Info("GL Vendor: " + std::string(glVendor));
+		Logger::Info("GL Renderer: " + std::string(glRenderer));
+		Logger::Info("GL Version: " + std::string(glVersion));
+		Logger::Info("GL Shader Language Version: " + std::string(glslVersion));
+
+		char* glExtensions = (char*)glGetString(GL_EXTENSIONS);
+		std::vector<std::string> glExtensionList = Format::Split(glExtensions == nullptr ? "" : std::string(glExtensions), " ");
+
+		GraphicsExtension gext = GraphicsExtension::None;
+		for (const std::string& extension : glExtensionList) {
+
+			if (extension == "GL_OES_depth_texture")
+				gext |= GraphicsExtension::DepthTexture;
+
+			if (extension == "GL_OES_texture_3D")
+				gext |= GraphicsExtension::Texture3D;
+
+			if (extension == "GL_OES_texture_npot")
+				gext |= GraphicsExtension::TextureNpot;
+
+			if (extension == "GL_EXT_texture_filter_anisotropic")
+				gext |= GraphicsExtension::TextureFilterAnisotropic;
+
+			if (extension == "GL_OES_rgb8_rgba8")
+				gext |= GraphicsExtension::Rgb8Rgba8;
+
+			if (extension == "GL_OES_depth24")
+				gext |= GraphicsExtension::Depth24;
+
+			if (extension == "GL_OES_depth32")
+				gext |= GraphicsExtension::Depth32;
+
+			if (extension == "GL_OES_packed_depth_stencil")
+				gext |= GraphicsExtension::PackedDepthStencil;
+
+			if (extension == "GL_OES_vertex_half_float")
+				gext |= GraphicsExtension::TextureHalfFloat;
+
+			if (extension == "GL_OES_vertex_type_10_10_10_2")
+				gext |= GraphicsExtension::Vertex1010102;
+
+			if (extension == "GL_OES_texture_float")
+				gext |= GraphicsExtension::TextureFloat;
+
+			if (extension == "GL_OES_texture_float_linear")
+				gext |= GraphicsExtension::TextureFloatLinear;
+
+			if (extension == "GL_OES_texture_half_float_linear")
+				gext |= GraphicsExtension::TextureHalfFloatLinear;
+
+			if (extension == "GL_EXT_texture_type_2_10_10_10_REV")
+				gext |= GraphicsExtension::Texture2101010Rev;
+
+			if (extension == "GL_NV_texture_npot_2D_mipmap")
+				gext |= GraphicsExtension::TextureNPot2DMipMap;
+
+			if (extension == "GL_EXT_draw_instanced")
+				gext |= GraphicsExtension::DrawInstanced;
+
+			if (extension == "GL_EXT_instanced_arrays")
+				gext |= GraphicsExtension::InstancedArrays;
+
+		}
+
+		// set limits
+
+		if (this->capsState.MaxTextureSize > 0x800)
+			this->capsState.MaxTextureSize = 0x800;
+		if (this->capsState.MaxCubeMapTextureSize > 0x800)
+			this->capsState.MaxCubeMapTextureSize = 0x800;
+		if (this->capsState.MaxRenderbufferSize > 0x800)
+			this->capsState.MaxRenderbufferSize = 0x800;
+		if (this->capsState.MaxVertexUniformVectors > 0x80)
+			this->capsState.MaxVertexUniformVectors = 0x80;
+		if (this->capsState.MaxFragmentUniformVectors > 0x40)
+			this->capsState.MaxFragmentUniformVectors = 0x40;
+		if (this->capsState.MaxVertexAttribs > 0x8)
+			this->capsState.MaxVertexAttribs = 0x8;
+		if (this->capsState.MaxVaryingVectors > 0x8)
+			this->capsState.MaxVaryingVectors = 0x8;
+		if (this->capsState.MaxCombinedTextureImageUnits > 0x8)
+			this->capsState.MaxCombinedTextureImageUnits = 0x8;
+		if (this->capsState.MaxTextureImageUnits > 0x8)
+			this->capsState.MaxTextureImageUnits = 0x8;
+		if (this->capsState.MaxVertexTextureImageUnits > 0x0)
+			this->capsState.MaxVertexTextureImageUnits = 0x0;
+			
+		if (this->capsState.MaxAliasedLineWidth > 8.0)
+			this->capsState.MaxAliasedLineWidth = 8.0;
+		if (this->capsState.MaxAliasedPointSize > 128.0)
+			this->capsState.MaxAliasedPointSize = 128.0;
+
+		this->capsState.Extension = (gext & (GraphicsExtension::TextureFilterAnisotropic |
+			GraphicsExtension::Rgb8Rgba8 |
+			GraphicsExtension::Depth24 |
+			GraphicsExtension::PackedDepthStencil |
+			GraphicsExtension::VertexHalfFloat |
+			GraphicsExtension::TextureHalfFloat |
+			GraphicsExtension::TextureHalfFloatLinear |
+			GraphicsExtension::TextureNPot2DMipMap |
+			GraphicsExtension::DrawInstanced |
+			GraphicsExtension::InstancedArrays));
+
+		if (std::string(glRenderer) == "Adreno") {
+			this->IsAdreno = true;
+		}
+
+		return PSM_ERROR_NO_ERROR;
+	}
+
+	int GraphicsContext::LoadIcon()
+	{
+		UNIMPLEMENTED();
 	}
 
 	GraphicsContext::GraphicsContext(int width, int height, PixelFormat colorFormat, PixelFormat depthFormat, MultiSampleMode multiSampleMode) {
 
-		this->Width = width;
+		if (width > 0x800 || height > 0x800) {
+			SET_ERROR_AND_RETURN(PSM_ERROR_COMMON_ARGUMENT_OUT_OF_RANGE);
+		}
+
+		if (!(PixelBuffer::GetFormatIsValid(colorFormat) && PixelBuffer::GetFormatIsValid(depthFormat) && multiSampleMode <= MultiSampleMode::Msaa4x)) {
+			SET_ERROR_AND_RETURN(PSM_ERROR_COMMON_ARGUMENT);
+		}
+
+
+		if (colorFormat != PixelFormat::None && 
+			PixelBuffer::GetFormatHasRgb(colorFormat) == false ||
+			depthFormat != PixelFormat::None &&
+			PixelBuffer::GetFormatHasDepth(depthFormat) == false ||
+			PixelBuffer::GetFormatHasHalfFloat(colorFormat) != 0 ||
+			PixelBuffer::IsFormatDxt(colorFormat)
+		) {
+			ExceptionInfo::AddMessage("Unsupported format\n");
+			SET_ERROR_AND_RETURN(PSM_ERROR_COMMON_NOT_SUPPORTED);
+		}
+
+		if (this->InitDevice(width, height, colorFormat, depthFormat, multiSampleMode)) {
+			this->CheckDeviceScreen();
+			this->CheckDeviceCaps();
+			this->LoadIcon();
+
+		}
+		else {
+			SET_ERROR_AND_RETURN(PSM_ERROR_GRAPHICS_SYSTEM);
+		}
+
+		/*this->Width = width;
 		this->Height = height;
 		this->ColorFormat = colorFormat;
 		this->DepthFormat = depthFormat;
@@ -847,9 +1106,9 @@ namespace Sce::Pss::Core::Graphics {
 
 		// Set width/height
 		if (width == 0)
-			this->Width = Shared::Config::ScreenWidth(0);
+			this->Width = Shared::Config::GetScreenWidth();
 		if (height == 0)
-			this->Height = Shared::Config::ScreenHeight(0);
+			this->Height = Shared::Config::GetScreenHeight();
 
 		// set depth formats and stuff
 		int redBits = 0;
@@ -893,21 +1152,21 @@ namespace Sce::Pss::Core::Graphics {
 
 		// Populate capsState
 
-		glGetIntegerv(GL_MAX_VIEWPORT_DIMS, &g_capsState.MaxViewportWidth);
-		glGetIntegerv(GL_MAX_TEXTURE_SIZE, &g_capsState.MaxTextureSize);
-		glGetIntegerv(GL_MAX_CUBE_MAP_TEXTURE_SIZE, &g_capsState.MaxCubeMapTextureSize);
-		glGetIntegerv(GL_MAX_RENDERBUFFER_SIZE, &g_capsState.MaxRenderbufferSize);
-		glGetIntegerv(GL_MAX_VERTEX_UNIFORM_VECTORS, &g_capsState.MaxVertexUniformVectors);
-		glGetIntegerv(GL_MAX_FRAGMENT_UNIFORM_VECTORS, &g_capsState.MaxFragmentUniformVectors);
-		glGetIntegerv(GL_MAX_VERTEX_ATTRIBS, &g_capsState.MaxVertexAttribs);
-		glGetIntegerv(GL_MAX_VARYING_VECTORS, &g_capsState.MaxVaryingVectors);
-		glGetIntegerv(GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS, &g_capsState.MaxCombinedTextureImageUnits);
-		glGetIntegerv(GL_MAX_TEXTURE_IMAGE_UNITS, &g_capsState.MaxTextureImageUnits);
-		glGetIntegerv(GL_MAX_VERTEX_TEXTURE_IMAGE_UNITS, &g_capsState.MaxVertexTextureImageUnits);
+		glGetIntegerv(GL_MAX_VIEWPORT_DIMS, &capsState.MaxViewportWidth);
+		glGetIntegerv(GL_MAX_TEXTURE_SIZE, &capsState.MaxTextureSize);
+		glGetIntegerv(GL_MAX_CUBE_MAP_TEXTURE_SIZE, &capsState.MaxCubeMapTextureSize);
+		glGetIntegerv(GL_MAX_RENDERBUFFER_SIZE, &capsState.MaxRenderbufferSize);
+		glGetIntegerv(GL_MAX_VERTEX_UNIFORM_VECTORS, &capsState.MaxVertexUniformVectors);
+		glGetIntegerv(GL_MAX_FRAGMENT_UNIFORM_VECTORS, &capsState.MaxFragmentUniformVectors);
+		glGetIntegerv(GL_MAX_VERTEX_ATTRIBS, &capsState.MaxVertexAttribs);
+		glGetIntegerv(GL_MAX_VARYING_VECTORS, &capsState.MaxVaryingVectors);
+		glGetIntegerv(GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS, &capsState.MaxCombinedTextureImageUnits);
+		glGetIntegerv(GL_MAX_TEXTURE_IMAGE_UNITS, &capsState.MaxTextureImageUnits);
+		glGetIntegerv(GL_MAX_VERTEX_TEXTURE_IMAGE_UNITS, &capsState.MaxVertexTextureImageUnits);
 
-		glGetFloatv(GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT, &g_capsState.MaxTextureMaxAnisotropy);
-		glGetFloatv(GL_ALIASED_LINE_WIDTH_RANGE, &g_capsState.MinAliasedLineWidth);
-		glGetFloatv(GL_ALIASED_POINT_SIZE_RANGE, &g_capsState.MinAliasedPointSize);
+		glGetFloatv(GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT, &capsState.MaxTextureMaxAnisotropy);
+		glGetFloatv(GL_ALIASED_LINE_WIDTH_RANGE, &capsState.MinAliasedLineWidth);
+		glGetFloatv(GL_ALIASED_POINT_SIZE_RANGE, &capsState.MinAliasedPointSize);
 
 		char* glExtensions = (char*)glGetString(GL_EXTENSIONS);
 
@@ -923,7 +1182,6 @@ namespace Sce::Pss::Core::Graphics {
 		Logger::Info("GL Version: " + std::string(glVersion));
 		Logger::Info("GL Shader Language Version: " + std::string(glslVersion));
 
-		this->Renderer = std::string((char*)glGetString(GL_RENDERER));
 
 		GraphicsExtension gext = GraphicsExtension::None;
 		for (const std::string& extension : extensionList) {
@@ -1018,7 +1276,7 @@ namespace Sce::Pss::Core::Graphics {
 										GraphicsExtension::InstancedArrays));
 			
 			
-		this->minFrameDelta = std::make_unique<DeltaTime>(60);
+		this->minFrameDelta = std::make_unique<DeltaTime>(60);*/
 
 	}
 

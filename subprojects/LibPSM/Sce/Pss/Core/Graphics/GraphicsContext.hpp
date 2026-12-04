@@ -19,6 +19,7 @@
 #include <Sce/Pss/Core/Graphics/Texture.hpp>
 #include <Sce/Pss/Core/Timing/DeltaTime.hpp>
 #include <Sce/Pss/Core/PsmUniqueObject.hpp>
+#include <Sce/Pss/Core/Graphics/GraphicsResolution.hpp>
 
 #include <LibShared.hpp>
 
@@ -45,9 +46,7 @@ namespace Sce::Pss::Core::Graphics {
 		static VertexBuffer* g_VertexStorage;
 		static int g_IndexCount;
 		static Vector4 g_Vector;
-		static GraphicsCapsState g_capsState;
-		static int g_FrameCount;
-		static const Vector4 g_nullVector;
+		static const Vector4 g_NullVector;
 
 
 		static const GLenum glEnableModes[0x7];
@@ -67,17 +66,15 @@ namespace Sce::Pss::Core::Graphics {
 		std::array<VertexBuffer*, 4> vertexBuffers = { nullptr };
 		std::array<Texture*, 8> textures = { nullptr };
 
-		EnableMode currentEnableModes = EnableMode::None;
-
-		int cullFaceBits = 0;
+		EnableMode currentEnableModes = EnableMode::Dither;
+		EnableMode cullFaceBits = EnableMode::All;
+		int disableMask = 0;
 
 		int indexCount = 0;
 		int vertexCount = 0;
-		int numScreens = 0;
 
 		int unk24 = 0;
 
-		int disableMask = 0;
 		bool hasFrameBuffer = true;
 		bool hasShaderOrNoFrameBuffer = false;
 		bool frameInProgress = false;
@@ -85,13 +82,23 @@ namespace Sce::Pss::Core::Graphics {
 		GraphicsUpdate updateNotifyFlag = GraphicsUpdate::None;
 		GraphicsUpdate updateNotifyDataFlag = GraphicsUpdate::None;
 
-		std::unique_ptr<DeltaTime> minFrameDelta = nullptr;
+		std::unique_ptr<DeltaTime> minFrameDelta = std::make_unique<DeltaTime>(60);
 
 		int setCurrentObject(ShaderProgram* program);
 		int setCurrentObject(FrameBuffer* frameBuffer);
 
 		VertexBuffer* setVertexStorage(int indexCount, Vector4& vector4);
 		void handleNotifyDataFlags();
+
+		int scePssGraphicsGetCurrentResolution(GraphicsResolution* resolution);
+		int scePssGraphicsGetResolutionCount(int* resolutionCount);
+		int scePssGraphicsGetResolution(int i, GraphicsResolution* resolution);
+
+
+		int numScreens = -1;
+		int frameCount = 0;
+
+		GraphicsCapsState capsState;
 
 
 	public:
@@ -105,13 +112,14 @@ namespace Sce::Pss::Core::Graphics {
 		int Clear(ClearMask mask);
 		int SwapBuffers();
 
-		int Width = Shared::Config::ScreenWidth(0);
-		int Height = Shared::Config::ScreenHeight(0);
+		int Width = Shared::Config::GetScreenWidth();
+		int Height = Shared::Config::GetScreenHeight();
+
 
 		PixelFormat ColorFormat = PixelFormat::None;
 		PixelFormat DepthFormat = PixelFormat::None;
 		MultiSampleMode SampleMode = MultiSampleMode::None;
-		std::string Renderer = "";
+		bool IsAdreno = false;
 
 		// actual graphics handling ..
 		GraphicsUpdate NotifyUpdate(GraphicsUpdate updateFlag);
@@ -125,10 +133,15 @@ namespace Sce::Pss::Core::Graphics {
 		int DrawArrays(DrawMode mode, int first, int count, int repeat);
 
 		int CheckUpdate(GraphicsState* state);
+		int CheckDeviceScreen();
+		int CheckDeviceCaps();
+		int LoadIcon();
+
 		int UpdateHandles(GraphicsUpdate notifyFlag);
 		int UpdateState(GraphicsUpdate notifyFlag, GraphicsState* state);
 		int UpdateMultiScreen(GraphicsUpdate notifyFlag, GraphicsState* state, char unk); // TODO: work out this unknown parameter;
 	
+		bool InitDevice(int width, int height, PixelFormat colorFormat, PixelFormat depthFormat, MultiSampleMode multiSampleMode);
 		static void DeleteGraphicsCtx();
 	};
 }

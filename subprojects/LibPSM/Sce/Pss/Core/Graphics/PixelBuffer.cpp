@@ -45,7 +45,7 @@ namespace Sce::Pss::Core::Graphics {
 	}
 
 	bool PixelBuffer::GetFormatIsValid(PixelFormat format) {
-		return format <= PixelFormat::Depth24Stencil8;
+		return format <= PixelFormat::Dxt5;
 	}
 
 	bool PixelBuffer::CheckFormatError(PixelFormat format, PixelBufferOption option) {

@@ -92,7 +92,7 @@ namespace SnowPME {
 		}
 
 		Logger::Debug("Opening Window.");
-		Window::Create(Config::ScreenHeight(0), Config::ScreenWidth(0), "- SnowPME - ");
+		Window::Create(Config::GetScreenHeight(), Config::GetScreenWidth(), "- SnowPME - ");
 		ApplicationEvent::Init();
 
 

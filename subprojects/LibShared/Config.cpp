@@ -99,11 +99,11 @@ namespace Shared
 		return Path::ChangeSlashesToNativeStyle(Path::NormalizePath(Config::RunningFromDirectory, Path::Combine(GetRuntimeLibraryFolder(), "mscorlib.dll")));
 	}
 
-	int Config::ScreenHeight(int idx) {
+	int Config::GetScreenHeight() {
 		return screenHeight;
 	}
 
-	int Config::ScreenWidth(int idx) {
+	int Config::GetScreenWidth() {
 		return screenWidth;
 	}
 

@@ -28,6 +28,18 @@ inline BaseType operator^=(BaseType& l, BaseType r) { return l = (BaseType)((Und
 inline BaseType operator>>=(BaseType& l, BaseType r) { return l = (BaseType)((UnderlyingType)l >> (UnderlyingType)r); }; \
 inline BaseType operator<<=(BaseType& l, BaseType r) { return l = (BaseType)((UnderlyingType)l << (UnderlyingType)r); }; \
 \
+inline UnderlyingType operator|=(UnderlyingType& l, BaseType r) { return l = ((UnderlyingType)l | (UnderlyingType)r); }; \
+inline UnderlyingType operator&=(UnderlyingType& l, BaseType r) { return l = ((UnderlyingType)l & (UnderlyingType)r); }; \
+inline UnderlyingType operator^=(UnderlyingType& l, BaseType r) { return l = ((UnderlyingType)l ^ (UnderlyingType)r); }; \
+inline UnderlyingType operator>>=(UnderlyingType& l, BaseType r) { return l =((UnderlyingType)l >> (UnderlyingType)r); }; \
+inline UnderlyingType operator<<=(UnderlyingType& l, BaseType r) { return l =((UnderlyingType)l << (UnderlyingType)r); }; \
+\
+inline BaseType operator|=(BaseType& l, UnderlyingType r) { return l = (BaseType)((UnderlyingType)l | (UnderlyingType)r); }; \
+inline BaseType operator&=(BaseType& l, UnderlyingType r) { return l = (BaseType)((UnderlyingType)l & (UnderlyingType)r); }; \
+inline BaseType operator^=(BaseType& l, UnderlyingType r) { return l = (BaseType)((UnderlyingType)l ^ (UnderlyingType)r); }; \
+inline BaseType operator>>=(BaseType& l, UnderlyingType r) { return l = (BaseType)((UnderlyingType)l >> (UnderlyingType)r); }; \
+inline BaseType operator<<=(BaseType& l, UnderlyingType r) { return l = (BaseType)((UnderlyingType)l << (UnderlyingType)r); }; \
+\
 inline BaseType operator *(BaseType l, BaseType r) { return (BaseType)((UnderlyingType)l * (UnderlyingType)r); }; \
 inline BaseType operator +(BaseType l, BaseType r) { return (BaseType)((UnderlyingType)l + (UnderlyingType)r); }; \
 inline BaseType operator -(BaseType l, BaseType r) { return (BaseType)((UnderlyingType)l - (UnderlyingType)r); }; \

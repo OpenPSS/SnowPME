@@ -29,8 +29,8 @@ namespace Shared {
 		static uint32_t SdkVersion; // What SDK Version is this?
 		static RuntimeImplementation TargetImplementation; // What version of psm runtime are we emulating?
 		
-		static int ScreenWidth(int idx);
-		static int ScreenHeight(int idx);
+		static int GetScreenWidth();
+		static int GetScreenHeight();
 
 		static std::string GetPsmAppsFolder(); // gets PSM/ folder Path
 		static std::string GetRuntimeLibraryFolder(); // gets Runtime Libraries Path
