@@ -20,6 +20,9 @@ namespace Sce::Pss::Core::System {
 		static int ChangeFileAttributes(std::string RealFilePath, uint32_t attribute);
 		static int ChangeFileTimes(std::string RealFilePath, time_t CreationTime, time_t LastAccessTime, time_t LastWriteTime);
 		static int OpenWebsite(std::string url);
+
+		static int GetMetricsX();
+		static int GetMetricsY();
 	};
 }
 

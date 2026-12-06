@@ -18,12 +18,12 @@ namespace Shared::Windowing {
 
 	Event::Event(EventType typeId, std::vector<std::byte>& args) {
 		this->typeId = typeId;
-		this->PutResponse(args);
+		this->PutArguments(args);
 	}
 
 	Event::Event(EventType typeId, void* args, size_t length) {
 		this->typeId = typeId;
-		this->PutResponse(args, length);
+		this->PutArguments(args, length);
 	}
 
 	std::vector<std::byte>& Event::ArgumentVec() {

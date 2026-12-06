@@ -7,18 +7,30 @@ using namespace LibCXML;
 
 namespace Sce::Pss::Core::Metadata {
 
-	std::string ProductInfo::GetName(std::string locale) {
-		for (LocaleInfo Name : Names) {
-			if (Name.Locale == locale)
-				return Name.Name;
+	static std::string DEFAULT = "";
+
+	const std::string& LocaleInfo::GetLocaleValue(std::vector<LocaleInfo>& localeInfos, std::string& locale) {
+		if (localeInfos.empty()) return DEFAULT;
+
+		// get locale requested.
+		for (auto& localeInfo : localeInfos) {
+			if (localeInfo.Locale == locale) {
+				return localeInfo.Name;
+			}
 		}
 
-		if (Names.size() > 0)
-			return Names.front().Name;
+		// if that failed; get the first one.
+		if (!localeInfos.front().Name.empty()) 
+			return localeInfos.front().Name;
 
-		return "Unknown";
+		// otherwise, return the default name.
+		return DEFAULT;
 	}
 
+
+	const std::string& ProductInfo::GetName(std::string locale) {
+		return LocaleInfo::GetLocaleValue(this->Names, locale);
+	}
 
 	bool AppInfo::nextElement() {
 		// goto next element
@@ -43,22 +55,31 @@ namespace Sce::Pss::Core::Metadata {
 		return false;
 	}
 
-	std::string AppInfo::GetLocaleValue(std::vector<LocaleInfo>& localeInfos, std::string locale) {
-		if (localeInfos.empty()) return "";
+	const std::string& AppInfo::GetName()
+	{
+		return LocaleInfo::GetLocaleValue(this->Names, this->DefaultLocale);
+	}
 
-		for (LocaleInfo localeInfo : localeInfos) {
-			if (localeInfo.Locale == locale) {
-				return localeInfo.Name;
-			}
-		}
-
-		std::string name = AppInfo::GetLocaleValue(localeInfos, this->DefaultLocale);
-		if (name.empty()) {
-			return localeInfos.at(0).Name;
-		}
-
+	const std::string& AppInfo::GetName(std::string locale)
+	{
+		auto name = LocaleInfo::GetLocaleValue(this->Names, locale);
+		if (name.empty()) return GetShortName();
 		return name;
 	}
+
+	const std::string& AppInfo::GetShortName()
+	{
+		return LocaleInfo::GetLocaleValue(this->ShortNames, this->DefaultLocale);
+	}
+
+	const std::string& AppInfo::GetShortName(std::string locale)
+	{
+		auto shortname = LocaleInfo::GetLocaleValue(this->ShortNames, locale);
+		if (shortname.empty()) return GetShortName();
+		return shortname;
+	}
+
+
 
 	void AppInfo::readElements() {
 		LOCK_GUARD();
@@ -216,5 +237,7 @@ namespace Sce::Pss::Core::Metadata {
 		this->element = std::make_unique<CXMLElement>(appInfoFile, "PSMA");
 		this->readElements();
 	}
+
+
 
 }

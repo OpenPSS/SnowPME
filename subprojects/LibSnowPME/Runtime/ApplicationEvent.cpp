@@ -11,8 +11,8 @@
 using namespace Shared::Debug;
 using namespace Shared::String;
 using namespace Shared::Windowing;
+using namespace Shared::Windowing::Events;
 using namespace SnowPME::Graphics;
-
 
 namespace SnowPME::Runtime {
 
@@ -111,6 +111,18 @@ namespace SnowPME::Runtime {
 					case EventType::Capture: // capture current window state
 					{
 						psmEvt->PutResponse(&state, sizeof(Capture));
+						break;
+					}
+					case EventType::WindowUpdate: // change window title to whatever;
+					{
+						WindowUpdate* update = reinterpret_cast<WindowUpdate*>(psmEvt->ArgumentArray());
+						
+						std::string newTitle = Window::GetMainWindow()->Title + std::string(update->Title);
+						
+						bool res = SDL_SetWindowTitle(window, newTitle.c_str());
+						Logger::Todo("Change icon to psm game icon.");
+						
+						psmEvt->PutResponse(&res, sizeof(res));
 						break;
 					}
 					case EventType::RunFunction: // run arbitary function on main thread ..

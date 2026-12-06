@@ -41,6 +41,8 @@ namespace SnowPME::Graphics {
 	}
 
 	Window::Window(int height, int width, const std::string& title) {
+		this->Title = title;
+
 		ASSERT(SDL_Init(SDL_INIT_AUDIO | SDL_INIT_VIDEO | SDL_INIT_GAMEPAD | SDL_INIT_JOYSTICK) == true);
 
 		ASSERT(SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1) == true);

@@ -3,6 +3,7 @@
 #include <LibShared.hpp>
 
 using namespace Shared::Windowing;
+using namespace Shared::Windowing::Events;
 using namespace Shared::Debug;
 using namespace Sce::Pss::Core::Environment;
 

@@ -1,10 +1,15 @@
 #include <Windowing/WindowControl.hpp>
-#include <Windowing/RunFunction.hpp>
+#include <Windowing/Events/RunFunction.hpp>
+#include <Windowing/Events/Capture.hpp>
+#include <Windowing/Events/WindowUpdate.hpp>
+
 
 #include <cstdlib>
 #include <cstring>
 
 using namespace Shared::Debug;
+using namespace Shared::Windowing::Events;
+
 namespace Shared::Windowing {
 
 	void		 (*WindowControl::swapBufferCallback)(void) = nullptr;
@@ -81,6 +86,20 @@ namespace Shared::Windowing {
 		memcpy(&capture, response->ResponseArray(), sizeof(Capture));
 
 		return capture;
+	}
+
+
+	bool WindowControl::ChangeWindow(std::string& newName, uint8_t* icon, size_t icon_size) {
+		WindowUpdate updateInfo;
+
+		updateInfo.Title = newName.c_str();
+		updateInfo.Icon = icon;
+		updateInfo.IconSize = icon_size;
+
+		std::shared_ptr<Event> response = EventQueue::DispatchEvent(std::make_shared<Event>(EventType::WindowUpdate, &updateInfo, sizeof(updateInfo)));
+		bool res = reinterpret_cast<bool*>(response->ResponseArray())[0];
+
+		return res;
 	}
 
 }

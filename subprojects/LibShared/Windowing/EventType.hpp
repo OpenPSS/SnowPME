@@ -10,6 +10,7 @@ namespace Shared::Windowing {
 	enum class EventType : uint32_t{
 		None,
 		Capture,
+		WindowUpdate,
 		RunFunction
 	};
 

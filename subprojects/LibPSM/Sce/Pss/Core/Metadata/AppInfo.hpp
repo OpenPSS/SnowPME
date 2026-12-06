@@ -19,6 +19,8 @@ namespace Sce::Pss::Core::Metadata {
 	typedef struct LocaleInfo {
 		std::string Locale;
 		std::string Name;
+
+		static const std::string& GetLocaleValue(std::vector<LocaleInfo>& localeInfos, std::string& locale);
 	} LocaleInfo;
 
 	typedef struct ProductInfo {
@@ -26,7 +28,7 @@ namespace Sce::Pss::Core::Metadata {
 		std::string Label;
 		std::vector<LocaleInfo> Names;
 
-		std::string GetName(std::string locale); 
+		const std::string& GetName(std::string locale); 
 	} ProductInfo;
 
 
@@ -43,8 +45,8 @@ namespace Sce::Pss::Core::Metadata {
 		bool nextElement();
 		void readElements();
 	public:
+
 		AppInfo(std::string appInfoFile);
-		std::string GetLocaleValue(std::vector<LocaleInfo>& localeInfos, std::string locale);
 
 		// <application>
 		std::string DefaultLocale;
@@ -59,9 +61,14 @@ namespace Sce::Pss::Core::Metadata {
 
 		// <name>
 		std::vector<LocaleInfo> Names;
+		const std::string& GetName();
+		const std::string& GetName(std::string locale);
+
 
 		// <short_name>
 		std::vector<LocaleInfo> ShortNames;
+		const std::string& GetShortName();
+		const std::string& GetShortName(std::string locale);
 
 		// <parental_control>
 		int LockLevel = 0;

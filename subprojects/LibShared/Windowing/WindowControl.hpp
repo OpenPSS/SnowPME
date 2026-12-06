@@ -2,7 +2,8 @@
 #define SHARED_WINDOWCALLBACKS_H 1
 #include <Windowing/WindowControl.hpp>
 #include <Windowing/CallbackBase.hpp>
-#include <Windowing/Capture.hpp>
+#include <Windowing/Events/Capture.hpp>
+#include <Windowing/Events/RunFunction.hpp>
 #include <Windowing/EventQueue.hpp>
 
 #include <string>
@@ -32,7 +33,8 @@ namespace Shared::Windowing {
 		static void EndFrame();
 		static bool YesNoDialog(const std::string& message, const std::string& caption);
 		static uintptr_t RunOnMainThread(uintptr_t(*ptr)(uintptr_t, uintptr_t, uintptr_t, uintptr_t), uintptr_t arg0, uintptr_t arg1, uintptr_t arg2, uintptr_t arg3);
-		static Capture CaptureWindowState();
+		static Events::Capture CaptureWindowState();
+		static bool ChangeWindow(std::string& newName, uint8_t* icon, size_t icon_size);
 
 	};
 

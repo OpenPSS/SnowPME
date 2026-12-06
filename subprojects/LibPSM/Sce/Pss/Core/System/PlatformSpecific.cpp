@@ -111,4 +111,23 @@ namespace Sce::Pss::Core::System {
         // execute the command 
         return system(command.c_str()) != 0 ? PSM_ERROR_ERROR : PSM_ERROR_NO_ERROR;
     }
+
+    int PlatformSpecific::GetMetricsX()
+    {
+#if defined(_WIN32)
+        return GetSystemMetrics(SM_CXFULLSCREEN);
+#else
+        Logger::Todo("Implement GetMetricsX");
+        return 1920;
+#endif
+    }
+
+    int PlatformSpecific::GetMetricsY() {
+#if defined(_WIN32)
+        return GetSystemMetrics(SM_CYFULLSCREEN);
+#else
+        Logger::Todo("Implement GetMetricsY");
+        return 1080;
+#endif
+    }
 }

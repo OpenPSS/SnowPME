@@ -4,12 +4,12 @@
 namespace Sce::Pss::Core::Graphics {
 
 	typedef struct GraphicsResolution {
-		int width;
 		int height;
-		int unk3;
-		int unk4;
-		int unk5;
-		int unk6;
+		int width;
+		int colorBits;
+		int depthBytes;
+		int stencilBits;
+		int sampleCoverage;
 		int unk7;
 	} GraphicsResolution;
 

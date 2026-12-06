@@ -38,9 +38,9 @@ namespace SnowPME::Graphics::Gui {
 
 					if (std::filesystem::exists(appInfoPath)) {
 						std::shared_ptr<AppInfo> appInfo = std::make_shared<AppInfo>(appInfoPath);
-						std::string shortName = appInfo->GetLocaleValue(appInfo->Names, Config::SystemLanguage);
+						std::string shortName = appInfo->GetShortName(Config::SystemLanguage);
 
-						if (shortName != "") {
+						if (!shortName.empty()) {
 							this->addMenuItem(shortName, programPath);
 							continue;
 						}

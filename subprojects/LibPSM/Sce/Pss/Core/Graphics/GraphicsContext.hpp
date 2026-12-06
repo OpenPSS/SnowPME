@@ -75,6 +75,8 @@ namespace Sce::Pss::Core::Graphics {
 
 		int unk24 = 0;
 
+		GraphicsResolution graphicsResolution;
+
 		bool hasFrameBuffer = true;
 		bool hasShaderOrNoFrameBuffer = false;
 		bool frameInProgress = false;
@@ -89,7 +91,9 @@ namespace Sce::Pss::Core::Graphics {
 
 		VertexBuffer* setVertexStorage(int indexCount, Vector4& vector4);
 		void handleNotifyDataFlags();
+		void clearGraphicsData();
 
+		bool scePssGraphicsSetup(int width, int height, PixelFormat colorFormat, PixelFormat depthFormat, MultiSampleMode multiSampleMode);
 		int scePssGraphicsGetCurrentResolution(GraphicsResolution* resolution);
 		int scePssGraphicsGetResolutionCount(int* resolutionCount);
 		int scePssGraphicsGetResolution(int i, GraphicsResolution* resolution);
@@ -129,8 +133,8 @@ namespace Sce::Pss::Core::Graphics {
 		static bool HaveExtension(GraphicsExtension ext);
 		static const char* ExtensionToName(GraphicsExtension ext);
 
-		// actually draw
 		int DrawArrays(DrawMode mode, int first, int count, int repeat);
+
 
 		int CheckUpdate(GraphicsState* state);
 		int CheckDeviceScreen();
@@ -142,6 +146,7 @@ namespace Sce::Pss::Core::Graphics {
 		int UpdateMultiScreen(GraphicsUpdate notifyFlag, GraphicsState* state, char unk); // TODO: work out this unknown parameter;
 	
 		bool InitDevice(int width, int height, PixelFormat colorFormat, PixelFormat depthFormat, MultiSampleMode multiSampleMode);
+		int AdjustFormat(PixelFormat colorFormat, PixelFormat depthFormat, MultiSampleMode multiSampleMode);
 		static void DeleteGraphicsCtx();
 	};
 }

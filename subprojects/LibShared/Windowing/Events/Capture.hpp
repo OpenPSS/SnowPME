@@ -3,7 +3,7 @@
 #include <cstdint>
 #include <mutex>
 
-namespace Shared::Windowing {
+namespace Shared::Windowing::Events {
 	typedef struct Capture {
 		// Window State ..
 		bool Closed = false;

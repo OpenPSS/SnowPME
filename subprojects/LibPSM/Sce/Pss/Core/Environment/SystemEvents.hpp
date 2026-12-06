@@ -7,7 +7,7 @@ namespace Sce::Pss::Core::Environment {
 
 	class SystemEvents {
 	private:
-		static Shared::Windowing::Capture state;
+		static Shared::Windowing::Events::Capture state;
 	public:
 		static int CheckEvents(InternalData* internalData);
 		static int CheckEventsNative(InternalData *data);

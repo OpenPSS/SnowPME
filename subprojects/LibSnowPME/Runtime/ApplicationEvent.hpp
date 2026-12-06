@@ -10,7 +10,7 @@ namespace SnowPME::Runtime {
 	class ApplicationEvent {
 	private:
 		static std::mutex captureLock;
-		static Shared::Windowing::Capture state;
+		static Shared::Windowing::Events::Capture state;
 		static std::atomic<bool> initalized;
 
 	public:

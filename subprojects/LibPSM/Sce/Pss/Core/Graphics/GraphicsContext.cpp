@@ -7,6 +7,8 @@
 #include <Sce/Pss/Core/Graphics/ColorMask.hpp>
 #include <Sce/Pss/Core/Graphics/PixelBuffer.hpp>
 #include <Sce/Pss/Core/Graphics/GraphicsResolution.hpp>
+#include <Sce/Pss/Core/System/PlatformSpecific.hpp>
+#include <Sce/Pss/Core/Metadata/AppInfo.hpp>
 
 #include <LibShared.hpp>
 #include <glad/glad.h>
@@ -14,8 +16,11 @@
 #include <math.h>
 #include <bit>
 
+
 using namespace Sce::Pss::Core::Threading;
 using namespace Sce::Pss::Core::System;
+using namespace Sce::Pss::Core::Metadata;
+
 using namespace Shared::Debug;
 using namespace Shared::Windowing;
 using namespace Shared::String;
@@ -140,6 +145,99 @@ namespace Sce::Pss::Core::Graphics {
 		}
 	}
 
+	void GraphicsContext::clearGraphicsData()
+	{
+		memset(&graphicsResolution, 0x00, sizeof(GraphicsResolution));
+	}
+
+	bool GraphicsContext::scePssGraphicsSetup(int width, int height, PixelFormat colorFormat, PixelFormat depthFormat, MultiSampleMode multiSampleMode)
+	{
+		GraphicsResolution resolution;
+
+		int vitaWidth = Config::GetScreenWidth();
+		int vitaHeight = Config::GetScreenHeight();
+
+		// Get screen width/height
+		int screenWidth = PlatformSpecific::GetMetricsX();
+		int screenHeight = PlatformSpecific::GetMetricsY();
+
+		// scale to fit screen if it doesnt otherwise ..
+		if (screenWidth > 0 && screenHeight > 0 && (vitaWidth > screenWidth || vitaHeight > screenHeight))
+		{
+			int dpi = vitaWidth * screenHeight;
+			if (dpi > vitaHeight * screenWidth)
+			{
+				int heightScale = (vitaHeight * screenWidth + vitaWidth - 1) / vitaWidth;
+				vitaWidth = screenWidth;
+				vitaHeight = heightScale;
+			}
+			else
+			{
+				int widthScale = (dpi + vitaHeight - 1) / vitaHeight;
+				vitaHeight = screenHeight;
+				vitaWidth = widthScale;
+			}
+		}
+
+		resolution.height = vitaHeight;
+		resolution.width = vitaWidth;
+		resolution.unk7 = 1;
+
+		if (colorFormat != PixelFormat::None) {
+			resolution.colorBits = 1;
+			if (colorFormat != PixelFormat::Rgb565)
+				resolution.colorBits = 4;
+		}
+
+
+		if (depthFormat != PixelFormat::None)
+		{
+			resolution.depthBytes = 2;
+			switch (depthFormat)
+			{
+			case PixelFormat::Depth24:
+				resolution.depthBytes = 3;
+				break;
+			case PixelFormat::Depth16:
+			default:
+				break;
+
+			case PixelFormat::Depth24Stencil8:
+				resolution.depthBytes = 3;
+			case PixelFormat::Depth16Stencil8:
+				resolution.stencilBits = 2;
+				break;
+			}
+		}
+
+		if (multiSampleMode == MultiSampleMode::Msaa2x)
+		{
+			resolution.sampleCoverage = 2;
+		}
+		else if (multiSampleMode == MultiSampleMode::Msaa4x)
+		{
+			resolution.sampleCoverage = 4;
+		}
+
+		Logger::Todo("sub_862C50(&resolution);");
+
+		// check OpenGL version is greater than 2
+		int res = PSM_ERROR_NO_ERROR;
+		if (res == PSM_ERROR_NO_ERROR) {
+			char* glVersion = (char*)glGetString(GL_VERSION);
+			if (glVersion != NULL) {
+				size_t vptr = 0;
+				for (; glVersion[vptr] == 0x00 || (glVersion[vptr] >= '0' && glVersion[vptr] <= '9'); vptr++);
+				if (glVersion[vptr] >= '2') return true;
+			}
+
+			ExceptionInfo::AddMessage("OpenGL 2.0 or later is required\n");
+		}
+
+		clearGraphicsData();
+		return res == PSM_ERROR_NO_ERROR;;
+	}
+
 	int GraphicsContext::scePssGraphicsGetCurrentResolution(GraphicsResolution* resolution)
 	{
 		if (resolution == nullptr)
@@ -147,8 +245,8 @@ namespace Sce::Pss::Core::Graphics {
 
 		memset(resolution, 0x00, sizeof(resolution));
 
-		resolution->width = Config::GetScreenWidth();
-		resolution->height = Config::GetScreenHeight();
+		resolution->height = Config::GetScreenWidth();
+		resolution->width = Config::GetScreenHeight();
 
 		return PSM_ERROR_NO_ERROR;
 	}
@@ -871,8 +969,18 @@ namespace Sce::Pss::Core::Graphics {
 	}
 
 	bool GraphicsContext::InitDevice(int width, int height, PixelFormat colorFormat, PixelFormat depthFormat, MultiSampleMode multiSampleMode) {
-		Logger::Todo("Implement InitDevice");
-		return true;
+		GraphicsContext::AdjustFormat(colorFormat, depthFormat, multiSampleMode);
+		if (scePssGraphicsSetup(width, height, colorFormat, depthFormat, multiSampleMode))
+			return true;
+
+		if (colorFormat != PixelFormat::None || depthFormat != PixelFormat::None || multiSampleMode != MultiSampleMode::None)
+			return scePssGraphicsSetup(width, height, PixelFormat::None, PixelFormat::None, MultiSampleMode::None);
+
+		return false;
+	}
+
+	int GraphicsContext::AdjustFormat(PixelFormat colorFormat, PixelFormat depthFormat, MultiSampleMode multiSampleMode)
+	{
 		UNIMPLEMENTED();
 	}
 
@@ -883,8 +991,8 @@ namespace Sce::Pss::Core::Graphics {
 		GraphicsResolution resolution;
 		scePssGraphicsGetCurrentResolution(&resolution);
 
-		this->Width = resolution.width;
-		this->Height = resolution.height;
+		this->Width = resolution.height;
+		this->Height = resolution.width;
 
 		if (this->numScreens >= 2) {
 			UNIMPLEMENTED_MSG("numScreens >= 2");
@@ -1062,7 +1170,23 @@ namespace Sce::Pss::Core::Graphics {
 
 	int GraphicsContext::LoadIcon()
 	{
-		UNIMPLEMENTED();
+		// get ptr to AppInfo
+		std::vector<uint8_t> icon;
+		AppInfo* info = AppInfo::UniqueObject();
+
+		std::string title = info->GetName();
+
+		// read 128x128 icon ...
+		if (!info->Icon128x128.Empty()) {
+			icon.resize(info->Icon128x128.Length());
+
+			info->Icon128x128.Seek(0);
+			info->Icon128x128.Read(icon.data(), icon.size());
+		}
+
+		WindowControl::ChangeWindow(title, icon.empty() ? nullptr : icon.data(), icon.empty() ? 0 : icon.size());
+
+		return PSM_ERROR_NO_ERROR;
 	}
 
 	GraphicsContext::GraphicsContext(int width, int height, PixelFormat colorFormat, PixelFormat depthFormat, MultiSampleMode multiSampleMode) {

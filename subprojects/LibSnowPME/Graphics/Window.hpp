@@ -28,6 +28,8 @@ namespace SnowPME::Graphics {
 
 		Window(int height, int width, const std::string& title);
 
+		std::string Title;
+
 		void SwapBuffers();
 		void Vsync(uint32_t frameTaken);
 		uint32_t GetTime();
