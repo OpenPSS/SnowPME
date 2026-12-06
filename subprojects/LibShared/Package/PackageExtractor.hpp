@@ -1,8 +1,9 @@
 /*
 * PKG extraction code based on
-* Real-Package-Installer by LiEnby.
+* Real-Pacmage-Installer by LiEnby.
 * https://silica.codes/Li/real-package-installer/
 */
+
 
 #ifndef SHARED_PACKAGE_EXTRACTOR_H 
 #define SHARED_PACKAGE_EXTRACTOR_H 1

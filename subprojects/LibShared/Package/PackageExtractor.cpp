@@ -1,7 +1,7 @@
 /*
 * PKG extraction code based on
-* Real-PackageExtractor-Installer by LiEnby.
-* https://silica.codes/Li/real-PackageExtractor-installer/
+* Real-Pacmage-Installer by LiEnby.
+* https://silica.codes/Li/real-package-installer/
 */
 
 #include <Debug/Logger.hpp>
@@ -60,7 +60,7 @@ namespace Shared::Package {
 		case PKG_ERROR_OPEN_FAILED:
 			return "The file could not be opened for reading.";
 		case PKG_ERROR_READ_SIZE_NO_MATCH:
-			return "The size of the Pacakge File is not what was expected.";
+			return "The size of the Package File is not what was expected.";
 		case PKG_ERROR_FILE_NOT_FOUND:
 			return "The file could not be found within the Package File.";
 		default:

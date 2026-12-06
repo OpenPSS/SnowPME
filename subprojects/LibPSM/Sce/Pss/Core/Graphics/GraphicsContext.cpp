@@ -872,7 +872,7 @@ namespace Sce::Pss::Core::Graphics {
 
 	bool GraphicsContext::InitDevice(int width, int height, PixelFormat colorFormat, PixelFormat depthFormat, MultiSampleMode multiSampleMode) {
 		Logger::Todo("Implement InitDevice");
-
+		return true;
 		UNIMPLEMENTED();
 	}
 
