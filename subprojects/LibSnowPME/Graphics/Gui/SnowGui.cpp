@@ -1,5 +1,3 @@
-#include <glad/glad.h>
-
 #include <LibImGui.hpp>
 #include <Graphics/Gui/SnowGui.hpp>
 #include <Graphics/Gui/ImGuiWindow.hpp>
