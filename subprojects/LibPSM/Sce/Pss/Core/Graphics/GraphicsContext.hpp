@@ -103,7 +103,7 @@ namespace Sce::Pss::Core::Graphics {
 		int numScreens = -1;
 		int frameCount = 0;
 
-		GraphicsCapsState capsState = { 0 };
+		GraphicsCapsState capsState;
 
 
 	public:
