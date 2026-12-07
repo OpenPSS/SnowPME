@@ -60,9 +60,9 @@ namespace Sce::Pss::Core::Metadata {
 		return LocaleInfo::GetLocaleValue(this->Names, this->DefaultLocale);
 	}
 
-	const std::string& AppInfo::GetName(std::string locale)
+	const std::string AppInfo::GetName(std::string locale)
 	{
-		auto name = LocaleInfo::GetLocaleValue(this->Names, locale);
+		std::string name = LocaleInfo::GetLocaleValue(this->Names, locale);
 		if (name.empty()) return GetShortName();
 		return name;
 	}
@@ -72,9 +72,9 @@ namespace Sce::Pss::Core::Metadata {
 		return LocaleInfo::GetLocaleValue(this->ShortNames, this->DefaultLocale);
 	}
 
-	const std::string& AppInfo::GetShortName(std::string locale)
+	const std::string AppInfo::GetShortName(std::string locale)
 	{
-		auto shortname = LocaleInfo::GetLocaleValue(this->ShortNames, locale);
+		std::string shortname = LocaleInfo::GetLocaleValue(this->ShortNames, locale);
 		if (shortname.empty()) return GetShortName();
 		return shortname;
 	}

@@ -62,13 +62,13 @@ namespace Sce::Pss::Core::Metadata {
 		// <name>
 		std::vector<LocaleInfo> Names;
 		const std::string& GetName();
-		const std::string& GetName(std::string locale);
+		const std::string GetName(std::string locale);
 
 
 		// <short_name>
 		std::vector<LocaleInfo> ShortNames;
 		const std::string& GetShortName();
-		const std::string& GetShortName(std::string locale);
+		const std::string GetShortName(std::string locale);
 
 		// <parental_control>
 		int LockLevel = 0;

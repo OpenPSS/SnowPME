@@ -37,7 +37,7 @@ namespace SnowPME::Graphics::Gui {
 					if (!std::filesystem::exists(appInfoPath)) appInfoPath = std::filesystem::path(programPath).append("RO").append("Application").append("app.info").string();
 
 					if (std::filesystem::exists(appInfoPath)) {
-						std::shared_ptr<AppInfo> appInfo = std::make_shared<AppInfo>(appInfoPath);
+						std::unique_ptr<AppInfo> appInfo = std::make_unique<AppInfo>(appInfoPath);
 						std::string shortName = appInfo->GetShortName(Config::SystemLanguage);
 
 						if (!shortName.empty()) {

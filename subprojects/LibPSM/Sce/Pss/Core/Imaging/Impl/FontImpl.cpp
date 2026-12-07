@@ -70,7 +70,7 @@ namespace Sce::Pss::Core::Imaging::Impl {
 		return PSM_ERROR_FILE_NOT_FOUND;
 	}
 
-	const std::string FontImpl::Name() {
+	const std::string& FontImpl::Name() {
 		return this->name;
 	}
 
