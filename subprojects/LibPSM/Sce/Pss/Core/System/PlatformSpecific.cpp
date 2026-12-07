@@ -8,7 +8,11 @@
 #define WIN32_LEAN_AND_MEAN 1
 #include <windows.h>
 #endif
+
 using namespace Shared::String;
+using namespace Shared::Debug;
+using namespace Shared;
+
 namespace Sce::Pss::Core::System {
 
     int PlatformSpecific::ChangeFileAttributes(std::string RealFilePath, uint32_t attribute) {
