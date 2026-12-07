@@ -75,7 +75,7 @@ namespace Sce::Pss::Core::Graphics {
 
 		int unk24 = 0;
 
-		GraphicsResolution graphicsResolution;
+		GraphicsResolution graphicsResolution = { 0 };
 
 		bool hasFrameBuffer = true;
 		bool hasShaderOrNoFrameBuffer = false;
@@ -92,6 +92,7 @@ namespace Sce::Pss::Core::Graphics {
 		VertexBuffer* setVertexStorage(int indexCount, Vector4& vector4);
 		void handleNotifyDataFlags();
 		void clearGraphicsData();
+		int storeResolution(GraphicsResolution* resolution);
 
 		bool scePssGraphicsSetup(int width, int height, PixelFormat colorFormat, PixelFormat depthFormat, MultiSampleMode multiSampleMode);
 		int scePssGraphicsGetCurrentResolution(GraphicsResolution* resolution);
@@ -102,7 +103,7 @@ namespace Sce::Pss::Core::Graphics {
 		int numScreens = -1;
 		int frameCount = 0;
 
-		GraphicsCapsState capsState;
+		GraphicsCapsState capsState = { 0 };
 
 
 	public:

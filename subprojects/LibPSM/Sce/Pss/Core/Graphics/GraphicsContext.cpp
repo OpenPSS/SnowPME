@@ -150,9 +150,24 @@ namespace Sce::Pss::Core::Graphics {
 		memset(&graphicsResolution, 0x00, sizeof(GraphicsResolution));
 	}
 
+	int GraphicsContext::storeResolution(GraphicsResolution* resolution)
+	{
+		if (resolution == nullptr
+			|| resolution->depthBytes > 4u
+			|| resolution->colorBytes > 5u
+			|| resolution->unk7 > 4u
+			|| resolution->stencilBytes > 3u)
+		{
+			return PSM_ERROR_INVALID_PARAMETER;
+		}
+
+		UNIMPLEMENTED();
+	}
+
+
+
 	bool GraphicsContext::scePssGraphicsSetup(int width, int height, PixelFormat colorFormat, PixelFormat depthFormat, MultiSampleMode multiSampleMode)
 	{
-		GraphicsResolution resolution;
 
 		int vitaWidth = Config::GetScreenWidth();
 		int vitaHeight = Config::GetScreenHeight();
@@ -179,47 +194,45 @@ namespace Sce::Pss::Core::Graphics {
 			}
 		}
 
-		resolution.height = vitaHeight;
-		resolution.width = vitaWidth;
-		resolution.unk7 = 1;
+		graphicsResolution.height = vitaHeight;
+		graphicsResolution.width = vitaWidth;
+		graphicsResolution.unk7 = 1;
 
 		if (colorFormat != PixelFormat::None) {
-			resolution.colorBits = 1;
+			graphicsResolution.colorBytes = 1;
 			if (colorFormat != PixelFormat::Rgb565)
-				resolution.colorBits = 4;
+				graphicsResolution.colorBytes = 4;
 		}
 
 
 		if (depthFormat != PixelFormat::None)
 		{
-			resolution.depthBytes = 2;
+			graphicsResolution.depthBytes = 2;
 			switch (depthFormat)
 			{
 			case PixelFormat::Depth24:
-				resolution.depthBytes = 3;
-				break;
+				graphicsResolution.depthBytes = 3;
 			case PixelFormat::Depth16:
 			default:
 				break;
 
 			case PixelFormat::Depth24Stencil8:
-				resolution.depthBytes = 3;
+				graphicsResolution.depthBytes = 3;
 			case PixelFormat::Depth16Stencil8:
-				resolution.stencilBits = 2;
+				graphicsResolution.stencilBytes = 2;
 				break;
 			}
 		}
 
 		if (multiSampleMode == MultiSampleMode::Msaa2x)
 		{
-			resolution.sampleCoverage = 2;
+			graphicsResolution.sampleCoverage = 2;
 		}
 		else if (multiSampleMode == MultiSampleMode::Msaa4x)
 		{
-			resolution.sampleCoverage = 4;
+			graphicsResolution.sampleCoverage = 4;
 		}
 
-		Logger::Todo("sub_862C50(&resolution);");
 
 		// check OpenGL version is greater than 2
 		int res = PSM_ERROR_NO_ERROR;
@@ -243,10 +256,7 @@ namespace Sce::Pss::Core::Graphics {
 		if (resolution == nullptr)
 			return PSM_ERROR_INVALID_PARAMETER;
 
-		memset(resolution, 0x00, sizeof(resolution));
-
-		resolution->height = Config::GetScreenWidth();
-		resolution->width = Config::GetScreenHeight();
+		memcpy(resolution, &graphicsResolution, sizeof(GraphicsResolution));
 
 		return PSM_ERROR_NO_ERROR;
 	}
@@ -268,6 +278,7 @@ namespace Sce::Pss::Core::Graphics {
 
 	int GraphicsContext::scePssGraphicsGetResolution(int i, GraphicsResolution* resolution)
 	{
+
 		UNIMPLEMENTED();
 		return 0;
 	}
