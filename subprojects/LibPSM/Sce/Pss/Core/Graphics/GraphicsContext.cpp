@@ -248,7 +248,7 @@ namespace Sce::Pss::Core::Graphics {
 		}
 
 		clearGraphicsData();
-		return res == PSM_ERROR_NO_ERROR;;
+		return res == PSM_ERROR_NO_ERROR;
 	}
 
 	int GraphicsContext::scePssGraphicsGetCurrentResolution(GraphicsResolution* resolution)
@@ -1002,8 +1002,8 @@ namespace Sce::Pss::Core::Graphics {
 		GraphicsResolution resolution;
 		scePssGraphicsGetCurrentResolution(&resolution);
 
-		this->Width = resolution.height;
-		this->Height = resolution.width;
+		this->Width = resolution.width;
+		this->Height = resolution.height;
 
 		if (this->numScreens >= 2) {
 			UNIMPLEMENTED_MSG("numScreens >= 2");
@@ -1231,187 +1231,6 @@ namespace Sce::Pss::Core::Graphics {
 		else {
 			SET_ERROR_AND_RETURN(PSM_ERROR_GRAPHICS_SYSTEM);
 		}
-
-		/*this->Width = width;
-		this->Height = height;
-		this->ColorFormat = colorFormat;
-		this->DepthFormat = depthFormat;
-		this->SampleMode = multiSampleMode;
-			
-
-		// Set width/height
-		if (width == 0)
-			this->Width = Shared::Config::GetScreenWidth();
-		if (height == 0)
-			this->Height = Shared::Config::GetScreenHeight();
-
-		// set depth formats and stuff
-		int redBits = 0;
-		int greenBits = 0;
-		int blueBits = 0;
-		int alphaBits = 0;
-		int depthBits = 0;
-		int stencilBits = 0;
-		int glSamples = 0;
-
-		glGetIntegerv(GL_RED_BITS, &redBits);
-		glGetIntegerv(GL_GREEN_BITS, &greenBits);
-		glGetIntegerv(GL_BLUE_BITS, &blueBits);
-		glGetIntegerv(GL_ALPHA_BITS, &alphaBits);
-		glGetIntegerv(GL_DEPTH_BITS, &depthBits);
-		glGetIntegerv(GL_STENCIL_BITS, &stencilBits);
-		glGetIntegerv(GL_SAMPLES, &glSamples);
-
-		if (depthFormat == PixelFormat::None) {
-			this->DepthFormat = PixelFormat::None;
-
-			if (depthBits >= 16)
-				this->DepthFormat = (stencilBits >= 8) ? PixelFormat::Depth16Stencil8 : PixelFormat::Depth16;
-			if (depthBits >= 24)
-				this->DepthFormat = (stencilBits >= 8) ? PixelFormat::Depth24Stencil8 : PixelFormat::Depth24;
-		}
-
-		if (colorFormat == PixelFormat::None) {
-			this->ColorFormat = PixelFormat::Rgb565;
-			if (redBits >= 8 && greenBits >= 8 && blueBits >= 8 && alphaBits >= 8)
-				this->ColorFormat = PixelFormat::Rgba;
-		}
-
-		if (multiSampleMode == MultiSampleMode::None) {
-			this->SampleMode = MultiSampleMode::None;
-			if (glSamples >= 2)
-				this->SampleMode = MultiSampleMode::Msaa2x;
-			if (glSamples >= 4)
-				this->SampleMode = MultiSampleMode::Msaa4x;
-		}
-
-		// Populate capsState
-
-		glGetIntegerv(GL_MAX_VIEWPORT_DIMS, &capsState.MaxViewportWidth);
-		glGetIntegerv(GL_MAX_TEXTURE_SIZE, &capsState.MaxTextureSize);
-		glGetIntegerv(GL_MAX_CUBE_MAP_TEXTURE_SIZE, &capsState.MaxCubeMapTextureSize);
-		glGetIntegerv(GL_MAX_RENDERBUFFER_SIZE, &capsState.MaxRenderbufferSize);
-		glGetIntegerv(GL_MAX_VERTEX_UNIFORM_VECTORS, &capsState.MaxVertexUniformVectors);
-		glGetIntegerv(GL_MAX_FRAGMENT_UNIFORM_VECTORS, &capsState.MaxFragmentUniformVectors);
-		glGetIntegerv(GL_MAX_VERTEX_ATTRIBS, &capsState.MaxVertexAttribs);
-		glGetIntegerv(GL_MAX_VARYING_VECTORS, &capsState.MaxVaryingVectors);
-		glGetIntegerv(GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS, &capsState.MaxCombinedTextureImageUnits);
-		glGetIntegerv(GL_MAX_TEXTURE_IMAGE_UNITS, &capsState.MaxTextureImageUnits);
-		glGetIntegerv(GL_MAX_VERTEX_TEXTURE_IMAGE_UNITS, &capsState.MaxVertexTextureImageUnits);
-
-		glGetFloatv(GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT, &capsState.MaxTextureMaxAnisotropy);
-		glGetFloatv(GL_ALIASED_LINE_WIDTH_RANGE, &capsState.MinAliasedLineWidth);
-		glGetFloatv(GL_ALIASED_POINT_SIZE_RANGE, &capsState.MinAliasedPointSize);
-
-		char* glExtensions = (char*)glGetString(GL_EXTENSIONS);
-
-		std::vector<std::string> extensionList = Format::Split(glExtensions == NULL ? "" : std::string(glExtensions), " ");
-
-		char* glVendor = (char*)glGetString(GL_VENDOR);
-		char* glRenderer = (char*)glGetString(GL_RENDERER);
-		char* glVersion = (char*)glGetString(GL_VERSION);
-		char* glslVersion = (char*)glGetString(GL_SHADING_LANGUAGE_VERSION);
-
-		Logger::Info("GL Vendor: " + std::string(glVendor));
-		Logger::Info("GL Renderer: " + std::string(glRenderer));
-		Logger::Info("GL Version: " + std::string(glVersion));
-		Logger::Info("GL Shader Language Version: " + std::string(glslVersion));
-
-
-		GraphicsExtension gext = GraphicsExtension::None;
-		for (const std::string& extension : extensionList) {
-
-			if (extension == "GL_OES_depth_texture")
-				gext |= GraphicsExtension::DepthTexture;
-
-			if (extension == "GL_OES_texture_3D")
-				gext |= GraphicsExtension::Texture3D;
-
-			if (extension == "GL_OES_texture_npot")
-				gext |= GraphicsExtension::TextureNpot;
-
-			if (extension == "GL_EXT_texture_filter_anisotropic")
-				gext |= GraphicsExtension::TextureFilterAnisotropic;
-
-			if (extension == "GL_OES_rgb8_rgba8")
-				gext |= GraphicsExtension::Rgb8Rgba8;
-
-			if (extension == "GL_OES_depth24")
-				gext |= GraphicsExtension::Depth24;
-
-			if (extension == "GL_OES_depth32")
-				gext |= GraphicsExtension::Depth32;
-
-			if (extension == "GL_OES_packed_depth_stencil")
-				gext |= GraphicsExtension::PackedDepthStencil;
-
-			if (extension == "GL_OES_vertex_half_float")
-				gext |= GraphicsExtension::TextureHalfFloat;
-
-			if (extension == "GL_OES_vertex_type_10_10_10_2")
-				gext |= GraphicsExtension::Vertex1010102;
-
-			if (extension == "GL_OES_texture_float")
-				gext |= GraphicsExtension::TextureFloat;
-
-			if (extension == "GL_OES_texture_float_linear")
-				gext |= GraphicsExtension::TextureFloatLinear;
-
-			if (extension == "GL_OES_texture_half_float_linear")
-				gext |= GraphicsExtension::TextureHalfFloatLinear;
-
-			if (extension == "GL_EXT_texture_type_2_10_10_10_REV")
-				gext |= GraphicsExtension::Texture2101010Rev;
-
-			if (extension == "GL_NV_texture_npot_2D_mipmap")
-				gext |= GraphicsExtension::TextureNPot2DMipMap;
-
-			if (extension == "GL_EXT_draw_instanced")
-				gext |= GraphicsExtension::DrawInstanced;
-
-			if (extension == "GL_EXT_instanced_arrays")
-				gext |= GraphicsExtension::InstancedArrays;
-
-		}
-		if (g_capsState.MaxTextureSize > 0x800)
-			g_capsState.MaxTextureSize = 0x800;
-		if (g_capsState.MaxCubeMapTextureSize > 0x800)
-			g_capsState.MaxCubeMapTextureSize = 0x800;
-		if (g_capsState.MaxRenderbufferSize > 0x800)
-			g_capsState.MaxRenderbufferSize = 0x800;
-		if (g_capsState.MaxVertexUniformVectors > 0x80)
-			g_capsState.MaxVertexUniformVectors = 0x80;
-		if (g_capsState.MaxFragmentUniformVectors > 0x40)
-			g_capsState.MaxFragmentUniformVectors = 0x40;
-		if (g_capsState.MaxVertexAttribs > 0x8)
-			g_capsState.MaxVertexAttribs = 0x8;
-		if (g_capsState.MaxVaryingVectors > 0x8)
-			g_capsState.MaxVaryingVectors = 0x8;
-		if (g_capsState.MaxCombinedTextureImageUnits > 0x8)
-			g_capsState.MaxCombinedTextureImageUnits = 0x8;
-		if (g_capsState.MaxTextureImageUnits > 0x8)
-			g_capsState.MaxTextureImageUnits = 0x8;
-		if (g_capsState.MaxVertexTextureImageUnits > 0x0)
-			g_capsState.MaxVertexTextureImageUnits = 0x0;
-
-		if (g_capsState.MaxAliasedLineWidth > 8.0)
-			g_capsState.MaxAliasedLineWidth = 8.0;
-		if (g_capsState.MaxAliasedPointSize > 128.0)
-			g_capsState.MaxAliasedPointSize = 128.0;
-
-		g_capsState.Extension = (gext & (GraphicsExtension::TextureFilterAnisotropic |
-										GraphicsExtension::Rgb8Rgba8 | 
-										GraphicsExtension::Depth24 | 
-										GraphicsExtension::PackedDepthStencil | 
-										GraphicsExtension::VertexHalfFloat | 
-										GraphicsExtension::TextureHalfFloat | 
-										GraphicsExtension::TextureHalfFloatLinear | 
-										GraphicsExtension::TextureNPot2DMipMap | 
-										GraphicsExtension::DrawInstanced | 
-										GraphicsExtension::InstancedArrays));
-			
-			
-		this->minFrameDelta = std::make_unique<DeltaTime>(60);*/
 
 	}
 
