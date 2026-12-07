@@ -13,6 +13,9 @@ namespace SnowPME::Runtime {
 		static Shared::Windowing::Events::Capture state;
 		static std::atomic<bool> initalized;
 
+		static bool updateTitle(std::string& title);
+		static bool updateIcon(uint8_t* icon, size_t iconSize);
+
 	public:
 		static void Init();
 		

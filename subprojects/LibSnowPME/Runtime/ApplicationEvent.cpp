@@ -7,6 +7,9 @@
 #include <SDL3/SDL_events.h>
 
 #include <LibImGui.hpp>
+#include <stb/stb_image.h>
+
+
 
 using namespace Shared::Debug;
 using namespace Shared::String;
@@ -52,6 +55,46 @@ namespace SnowPME::Runtime {
 
 	void ApplicationEvent::FrameEnd() {
 		// TODO: Use ImGui while game is running?
+	}
+
+
+
+	bool ApplicationEvent::updateIcon(uint8_t* icon, size_t iconSize) {
+		bool res = false;
+		int channels = 4;
+		int imageWidth = 0;
+		int imageHeight = 0;
+		unsigned char* imageData = nullptr;
+		SDL_Surface* surface = nullptr;
+
+		imageData = stbi_load_from_memory(icon, iconSize, &imageWidth, &imageHeight, nullptr, channels);
+		if (imageData == nullptr) {
+			Logger::Error("ImageData is nullptr!");
+			res = false;
+			goto error;
+		}
+
+		surface = SDL_CreateSurfaceFrom(imageWidth, imageHeight, SDL_PIXELFORMAT_RGBA32, (void*)imageData, channels * imageWidth);
+		if (surface == nullptr)
+		{
+			Logger::Error("Failed to create SDL surface: %s\n" + std::string(SDL_GetError()));
+			res = false;
+			goto error;
+		}
+
+
+		res = SDL_SetWindowIcon(Window::GetMainWindow()->GetSdlWindow(), surface);
+
+		error:
+		if(surface != nullptr) SDL_DestroySurface(surface);
+		if(imageData != nullptr) stbi_image_free(imageData);
+		return res;
+
+	}
+
+	bool ApplicationEvent::updateTitle(std::string& title) {
+		std::string newTitle = Window::GetMainWindow()->Title + title;
+		return SDL_SetWindowTitle(Window::GetMainWindow()->GetSdlWindow(), newTitle.c_str());
 	}
 
 	void ApplicationEvent::ProcessEvent() {
@@ -116,12 +159,19 @@ namespace SnowPME::Runtime {
 					case EventType::WindowUpdate: // change window title to whatever;
 					{
 						WindowUpdate* update = reinterpret_cast<WindowUpdate*>(psmEvt->ArgumentArray());
+						bool titleUpdated = update->Title == nullptr;
+						bool iconUpdated = update->Icon == nullptr;
+
+						if (update->Title != nullptr) {
+							titleUpdated = updateTitle(std::string(update->Title));
+						}
 						
-						std::string newTitle = Window::GetMainWindow()->Title + std::string(update->Title);
+						if (update->Icon != nullptr) {
+							iconUpdated = updateIcon(update->Icon, update->IconSize);
+						}
 						
-						bool res = SDL_SetWindowTitle(window, newTitle.c_str());
-						Logger::Todo("Change icon to psm game icon.");
-						
+
+						bool res = titleUpdated && iconUpdated;
 						psmEvt->PutResponse(&res, sizeof(res));
 						break;
 					}
