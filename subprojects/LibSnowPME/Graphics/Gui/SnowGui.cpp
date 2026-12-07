@@ -1,10 +1,12 @@
+#include <glad/glad.h>
+
 #include <LibImGui.hpp>
 #include <Graphics/Gui/SnowGui.hpp>
 #include <Graphics/Gui/ImGuiWindow.hpp>
-#include <SDL3/SDL.h>
-#include <SDL3/SDL_opengl.h>
 #include <Graphics/ImGuiBackend.hpp>
 #include <Graphics/ImGuiGLES2Backend.hpp>
+#include <SDL3/SDL.h>
+#include <SDL3/SDL_opengl.h>
 
 namespace SnowPME::Graphics::Gui {
 	void SnowGui::setupImgui() {

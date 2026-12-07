@@ -7,6 +7,7 @@
 #include <Sce/Pss/Core/PsmMutexObject.hpp>
 #include <vector>
 #include <string>
+#include <cinttypes>
 #include <cstring>
 
 #include <LibShared.hpp>
@@ -41,10 +42,10 @@ namespace Sce::Pss::Core::Services {
 		serializer.push_back(std::string(data->Label));
 		serializer.push_back(std::to_string(data->HaveTicket));
 
-		snprintf(_, sizeof(_)-1, "%llx", data->IssuedDate);
+		snprintf(_, sizeof(_)-1, "%" PRIx64, data->IssuedDate);
 		serializer.push_back(Format::ZFill(std::string(_), '0', 16));
 		
-		snprintf(_, sizeof(_)-1, "%llx", data->ExpireDate);
+		snprintf(_, sizeof(_)-1, "%" PRIx64, data->ExpireDate);
 		serializer.push_back(Format::ZFill(std::string(_), '0', 16));
 
 		serializer.push_back(std::to_string(data->RemainingCount));
