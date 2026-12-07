@@ -5,7 +5,7 @@
 #include <thread>
 
 namespace Sce::Pss::Core::Threading {
-	uint64_t Thread::mainThreadId = NULL;
+	uint64_t Thread::mainThreadId = 0;
 
 	uint64_t Thread::CurrentThreadId() {
 		return std::hash<std::thread::id>{}(std::this_thread::get_id());
