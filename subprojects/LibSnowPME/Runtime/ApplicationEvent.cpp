@@ -163,7 +163,8 @@ namespace SnowPME::Runtime {
 						bool iconUpdated = update->Icon == nullptr;
 
 						if (update->Title != nullptr) {
-							titleUpdated = updateTitle(std::string(update->Title));
+							std::string title = std::string(update->Title);
+							titleUpdated = updateTitle(title);
 						}
 						
 						if (update->Icon != nullptr) {
