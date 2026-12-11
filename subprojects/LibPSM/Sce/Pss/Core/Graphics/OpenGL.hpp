@@ -12,7 +12,7 @@ namespace Sce::Pss::Core::Graphics {
 #ifdef _DEBUG
 #define CLEAR_GL_ERRORS() do { int glError = glGetError(); if(glError == GL_NO_ERROR) { break; } Logger::Error("GL Error: " + Format::Hex(glError)); } while(1);
 #else
-#define CLEAR_GL_ERRORS() while (glGetError()) {}
+#define CLEAR_GL_ERRORS() while (glGetError() != GL_NO_ERROR) {}
 #endif
 	class OpenGL {
 	private:
