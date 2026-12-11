@@ -171,7 +171,7 @@ namespace Sce::Pss::Core::Graphics {
 		
 		if (entry->Uniforms.size() > 0) {
 			Uniforms.resize(entry->Uniforms.size());
-			for (int i = 0; i < entry->Uniforms.size(); i++) {
+			for (size_t i = 0; i < entry->Uniforms.size(); i++) {
 				int idx = FindUniform(entry->Uniforms[i].Name);
 				if (type == ShaderType::Vertex || idx < 0) {
 					Uniforms[i].Index = i;
@@ -342,7 +342,7 @@ namespace Sce::Pss::Core::Graphics {
 					Logger::Debug("Uniforms[" + Format::Hex(idx) + "].Value is not nullptr.");
 					SetUniformValue(idx,
 						this->Uniforms[idx].Value.get(),
-						sizeof(int) * this->Uniforms[idx].ESize * ((this->Uniforms[idx].Type & 3) + 1) * (((this->Uniforms[idx].Type >> 4) & 3) + 1),	// TODO: wtf is this size calculation
+						sizeof(float) * this->Uniforms[idx].ESize * this->Uniforms[idx].ElemSize() * this->Uniforms[idx].Width(),
 						this->Uniforms[idx].Type,
 						0,
 						0,

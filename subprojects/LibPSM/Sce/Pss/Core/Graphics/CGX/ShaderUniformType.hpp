@@ -3,6 +3,7 @@
 #include <Sce/Pss/Core/BitwiseEnum.hpp>
 #include <Sce/Pss/Core/Graphics/CGX/ShaderGlobalType.hpp>
 
+
 namespace Sce::Pss::Core::Graphics::CGX {
 
 	enum class ShaderUniformType : uint32_t {
@@ -23,7 +24,8 @@ namespace Sce::Pss::Core::Graphics::CGX {
 		Bool3 = 0x302,
 		Bool4 = 0x303,
 		Sampler2D = 0x8001,
-		SamplerCube = 0x8002
+		SamplerCube = 0x8002,
+
 	};
 
 	DEFINE_BITWISE_ENUM_OPERATOR(ShaderUniformType, uint32_t);

@@ -20,6 +20,14 @@ namespace Sce::Pss::Core::Graphics {
 		int Stream = 0;
 		int Texture = -1;
 		std::shared_ptr<Vector4> Value = nullptr;
+
+		inline int ElemSize() {
+			return ((this->Type & 3) - 1);
+		}
+
+		inline int Width() {
+			return (((this->Type >> 4) & 3) - 1);
+		}
 	} ProgramUniform;
 }
 
