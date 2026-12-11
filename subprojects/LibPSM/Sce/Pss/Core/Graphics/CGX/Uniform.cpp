@@ -4,6 +4,7 @@
 using namespace Shared::Debug;
 using namespace Shared::String;
 using namespace Sce::Pss::Core::Graphics::CGX::File;
+
 namespace Sce::Pss::Core::Graphics::CGX {
 	
 	Uniform::Uniform(std::string name, std::string typeName, uint32_t size, uint32_t flags, ShaderUniformType type)
