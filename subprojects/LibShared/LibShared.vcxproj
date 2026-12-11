@@ -49,6 +49,9 @@
     <ClInclude Include="String\Encoding.hpp" />
     <ClInclude Include="Windowing\CallbackBase.hpp" />
     <ClInclude Include="Windowing\Capture.hpp" />
+    <ClInclude Include="Windowing\Events\Capture.hpp" />
+    <ClInclude Include="Windowing\Events\RunFunction.hpp" />
+    <ClInclude Include="Windowing\Events\WindowUpdate.hpp" />
     <ClInclude Include="Windowing\EventType.hpp" />
     <ClInclude Include="Windowing\Event.hpp" />
     <ClInclude Include="Windowing\RunFunction.hpp" />

@@ -5,6 +5,7 @@
 #include <Sce/Pss/Core/Io/IoCall.hpp>
 #include <Sce/Pss/Core/Memory/HeapAllocator.hpp>
 #include <Sce/Pss/Core/Graphics/GlError.hpp>
+#include <Sce/Pss/Core/Graphics/GraphicsContext.hpp>
 
 #include <Sce/Pss/Core/Error.hpp>
 #include <LibShared.hpp>
@@ -18,6 +19,7 @@ using namespace Shared::String;
 using namespace Sce::Pss::Core::Io;
 using namespace Sce::Pss::Core::Memory;
 using namespace Sce::Pss::Core::Graphics::CGX;
+
 
 namespace Sce::Pss::Core::Graphics {
 
@@ -188,11 +190,16 @@ namespace Sce::Pss::Core::Graphics {
 					if (entry->Uniforms[i].Type >= ShaderUniformType::Sampler2D) {
 						if (entry->Uniforms[i].TypeName.starts_with("TEXUNIT")) {
 							Uniforms[i].Texture = entry->Uniforms[i].TypeName[std::string("TEXUNIT").size()] - '0';
-							if (Uniforms[i].Texture >= 8) {
+							if (Uniforms[i].Texture >= MAX_TEXUINTS) {
 								Uniforms[i].Texture = -1;
 							}
 						}
 					}
+					if (entry->Value != nullptr) {
+						Uniforms[i].Value = entry->Value;
+					}
+
+
 					Uniforms[i].Location = -1;
 
 					Logger::Debug("Uniforms[" + Format::Hex(i) + "].Name // " + Format::Hex(Uniforms[i].Index));
@@ -318,18 +325,30 @@ namespace Sce::Pss::Core::Graphics {
 			int idx = FindUniform(normalizedName);
 
 			if (idx >= 0) {
-				Uniforms[idx].Index = idx;
-				Uniforms[idx].Binding = -1;
-				Uniforms[idx].Location = glGetUniformLocation(this->GLHandle, name);
-				Uniforms[idx].Size = size;
+				this->Uniforms[idx].Index = idx;
+				this->Uniforms[idx].Binding = -1;
+				this->Uniforms[idx].Location = glGetUniformLocation(this->GLHandle, name);
+				this->Uniforms[idx].Size = size;
 
-				if (Uniforms[idx].ESize < size)
-					Uniforms[idx].ESize = size;
+				if (this->Uniforms[idx].ESize < size)
+					this->Uniforms[idx].ESize = size;
 
 				Logger::Debug("Uniforms[" + Format::Hex(idx) + "].Location // " + Format::Hex(Uniforms[idx].Location));
 				Logger::Debug("Uniforms[" + Format::Hex(idx) + "].Index // " + Format::Hex(Uniforms[idx].Index));
 				Logger::Debug("Uniforms[" + Format::Hex(idx) + "].Size // " + Format::Hex(Uniforms[idx].Size));
 				Logger::Debug("Uniforms[" + Format::Hex(idx) + "].ESize // " + Format::Hex(Uniforms[idx].ESize));
+				
+				if (this->Uniforms[idx].Value != nullptr) {
+					Logger::Debug("Uniforms[" + Format::Hex(idx) + "].Value is not nullptr.");
+					SetUniformValue(idx,
+						this->Uniforms[idx].Value.get(),
+						sizeof(int) * this->Uniforms[idx].ESize * ((this->Uniforms[idx].Type & 3) + 1) * (((this->Uniforms[idx].Type >> 4) & 3) + 1),	// TODO: wtf is this size calculation
+						this->Uniforms[idx].Type,
+						0,
+						0,
+						this->Uniforms[idx].ESize);
+					this->Uniforms[idx].Value = 0;
+				}
 
 			}
 		}
@@ -752,9 +771,9 @@ namespace Sce::Pss::Core::Graphics {
 		return this->Attributes[index].Stream;
 	}
 
-	Vector4& ShaderProgram::GetAttributeValue(int index)
+	Vector4* ShaderProgram::GetAttributeValue(int index)
 	{
-		return this->Attributes[this->Attributes[index].Index].Value;
+		return this->Attributes[this->Attributes[index].Index].Value.get();
 	}
 
 	int ShaderProgram::GetAttributeSize(int index) const

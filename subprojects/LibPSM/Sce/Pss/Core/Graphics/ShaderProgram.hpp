@@ -10,6 +10,8 @@
 #include <Sce/Pss/Core/Graphics/CGX/CGXParser.hpp>
 #include <Sce/Pss/Core/PsmObject.hpp>
 
+#define MAX_TEXUINTS 8
+
 namespace Sce::Pss::Core::Graphics {
 
 	enum class ShaderType : uint32_t {
@@ -59,7 +61,7 @@ namespace Sce::Pss::Core::Graphics {
 		int GetAttributeLocation(std::string& name);
 		int GetAttributeLocation(int index) const;
 		int GetAttributeStream(int index) const;
-		Vector4& GetAttributeValue(int index);
+		Vector4* GetAttributeValue(int index);
 		int GetUniformTexture(int index) const;
 		int GetUniformSize(int index) const;
 		int GetAttributeSize(int index) const;

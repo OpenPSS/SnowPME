@@ -136,6 +136,8 @@
     <ClInclude Include="Sce\Pss\Core\Graphics\CGX\VariantEntry.hpp" />
     <ClInclude Include="Sce\Pss\Core\Graphics\CGX\Varying.hpp" />
     <ClInclude Include="Sce\Pss\Core\Graphics\GlError.hpp" />
+    <ClInclude Include="Sce\Pss\Core\Graphics\GraphicsObjectContext.hpp" />
+    <ClInclude Include="Sce\Pss\Core\Graphics\GraphicsResolution.hpp" />
     <ClInclude Include="Sce\Pss\Core\Graphics\PixelFormats.hpp" />
     <ClInclude Include="Sce\Pss\Core\Imaging\Impl\EmbeddedFonts.h" />
     <ClInclude Include="Sce\Pss\Core\Imaging\Impl\FontFileNames.hpp" />

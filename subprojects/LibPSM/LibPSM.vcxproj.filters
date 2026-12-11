@@ -866,5 +866,11 @@
     <ClInclude Include="Sce\Pss\Core\Graphics\PsmObjectType.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Sce\Pss\Core\Graphics\GraphicsObjectContext.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Sce\Pss\Core\Graphics\GraphicsResolution.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

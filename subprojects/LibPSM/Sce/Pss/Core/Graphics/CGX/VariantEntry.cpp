@@ -10,7 +10,13 @@ using namespace Sce::Pss::Core::Graphics::CGX::File;
 namespace Sce::Pss::Core::Graphics::CGX {
 	VariantEntry::VariantEntry(uint8_t* buf, CGXVariantTableEntry* tblEntry)
 	{
-		if(tblEntry->namePtr != 0) Name = std::string(reinterpret_cast<char*>(buf + tblEntry->namePtr));
+		if (tblEntry->namePtr != 0) {
+			this->Name = std::string(reinterpret_cast<char*>(buf + tblEntry->namePtr));
+		}
+		if (tblEntry->valuePtr != 0) {
+			this->Value = std::make_shared<Vector4>();
+			*this->Value = *reinterpret_cast<Vector4*>(buf + tblEntry->valuePtr);
+		}
 		
 		Logger::Debug("CGXVariantEntry : name : " + Name);
 

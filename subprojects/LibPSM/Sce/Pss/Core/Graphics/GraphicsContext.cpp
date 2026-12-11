@@ -95,9 +95,9 @@ namespace Sce::Pss::Core::Graphics {
 		return result;
 	}
 
-	VertexBuffer* GraphicsContext::setVertexStorage(int indexCount, Vector4& vector4)
+	VertexBuffer* GraphicsContext::setVertexStorage(int indexCount, Vector4* vector4)
 	{
-		if (vector4 == g_NullVector)
+		if (*vector4 == g_NullVector)
 			return nullptr;
 
 		int lastIndexCount = 0;
@@ -117,7 +117,7 @@ namespace Sce::Pss::Core::Graphics {
 			g_IndexCount = indexCount;
 
 			if (indexCount > 0) {
-				g_Vector = vector4;
+				g_Vector = *vector4;
 			}
 
 			vbuf->SetVerticies(reinterpret_cast<float*>(&g_Vector), 0xFFFF0, 0, 0);
@@ -125,8 +125,8 @@ namespace Sce::Pss::Core::Graphics {
 
 			return vbuf;
 		}
-		if (vector4 != g_Vector) {
-			g_Vector = vector4;
+		if (*vector4 != g_Vector) {
+			g_Vector = *vector4;
 		}
 
 		return vbuf;
@@ -502,11 +502,13 @@ namespace Sce::Pss::Core::Graphics {
 					int location = program->GetAttributeLocation(i);
 					if (location >= 0)
 					{
-						Vector4 value = program->GetAttributeValue(i);
+						Vector4* value = program->GetAttributeValue(i);
+						if (value == nullptr)
+							value = (Vector4*)&g_NullVector;
 
 						if (location || (vertexBuffer = setVertexStorage(this->indexCount, value)) == nullptr)
 						{
-							glVertexAttrib4f(location, value.X, value.Y, value.Z, value.W);
+							glVertexAttrib4f(location, value->X, value->Y, value->Z, value->W);
 						}
 						else
 						{

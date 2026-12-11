@@ -155,5 +155,14 @@
     <ClInclude Include="String\Encoding.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Windowing\Events\Capture.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Windowing\Events\RunFunction.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Windowing\Events\WindowUpdate.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

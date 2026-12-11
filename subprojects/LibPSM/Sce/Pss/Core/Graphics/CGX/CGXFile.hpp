@@ -50,7 +50,7 @@ namespace Sce::Pss::Core::Graphics::CGX::File {
 		uint32_t attributesNum;
 		uint32_t varyingsNum;
 		
-		uint32_t unk4;
+		uint32_t valuePtr;
 	}) CGXVariantTableEntry;
 
 	typedef PACK(struct CGXHeader {

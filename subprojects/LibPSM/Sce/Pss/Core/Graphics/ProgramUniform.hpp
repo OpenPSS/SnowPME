@@ -4,6 +4,7 @@
 #include <Sce/Pss/Core/Graphics/CGX/ShaderGlobalType.hpp>
 #include <Sce/Pss/Core/Graphics/GraphicsExtension.hpp>
 #include <string>
+#include <memory>
 #include <cstdint>
 
 namespace Sce::Pss::Core::Graphics {
@@ -18,7 +19,7 @@ namespace Sce::Pss::Core::Graphics {
 		int Binding = -1;
 		int Stream = 0;
 		int Texture = -1;
-		Vector4 Value = { 0 };
+		std::shared_ptr<Vector4> Value = nullptr;
 	} ProgramUniform;
 }
 

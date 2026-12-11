@@ -43,10 +43,10 @@ namespace Sce::Pss::Core::Graphics {
 		const int vertexBufferHandleOffset = 4;
 		const int textureHandleOffset = 8;
 
+		static const Vector4 g_NullVector;
 		static VertexBuffer* g_VertexStorage;
 		static int g_IndexCount;
 		static Vector4 g_Vector;
-		static const Vector4 g_NullVector;
 
 
 		static const GLenum glEnableModes[0x7];
@@ -89,7 +89,7 @@ namespace Sce::Pss::Core::Graphics {
 		int setCurrentObject(ShaderProgram* program);
 		int setCurrentObject(FrameBuffer* frameBuffer);
 
-		VertexBuffer* setVertexStorage(int indexCount, Vector4& vector4);
+		VertexBuffer* setVertexStorage(int indexCount, Vector4* vector4);
 		void handleNotifyDataFlags();
 		void clearGraphicsData();
 		int storeResolution(GraphicsResolution* resolution);
@@ -107,6 +107,8 @@ namespace Sce::Pss::Core::Graphics {
 
 
 	public:
+		
+
 		GraphicsContext(int width, int height, PixelFormat colorFormat, PixelFormat depthFormat, MultiSampleMode multiSampleMode);
 		~GraphicsContext() override;
 		
