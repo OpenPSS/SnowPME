@@ -174,4 +174,17 @@ namespace Sce::Pss::Core::Graphics {
 		return 0;
 	}
 
+	void OpenGL::ClearOpenGlErrors()
+	{
+#ifdef _DEBUG
+		do {
+			int glError = glGetError(); 
+			if (glError == GL_NO_ERROR) { break; } 
+			Logger::Error("GL Error: " + Format::Hex(glError)); 
+		} while (1);
+#else
+		while (glGetError() != GL_NO_ERROR);
+#endif
+	}
+
 }

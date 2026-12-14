@@ -88,6 +88,8 @@ namespace Sce::Pss::Core::Graphics {
 		if (err == GL_NO_ERROR) {
 			return true;
 		}
+
+		Logger::Error("OpenGL error: " + Format::Hex(err));
 		if (err == GL_OUT_OF_MEMORY) {
 			return this->SetError(PSM_ERROR_COMMON_OUT_OF_MEMORY);
 		}

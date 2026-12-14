@@ -762,7 +762,7 @@ namespace Sce::Pss::Core::Graphics {
 				this->ctx[this->ctxCount + 1].Offset = 0;
 				this->ctx[this->ctxCount + 1].BufferSize = this->ctx[0].BufferSize;
 
-				CLEAR_GL_ERRORS();
+				OpenGL::ClearOpenGlErrors();
 
 				VertexBuffer* prev = OpenGL::SetVertexBuffer(nullptr);
 				glGenBuffers(1, &this->ctx[this->ctxCount + 1].Reference);
@@ -884,7 +884,7 @@ namespace Sce::Pss::Core::Graphics {
 		if (this->VertexCount == 0)
 			memset(this->VertexFormats.data(), 0x00, this->VertexFormats.size());
 
-		CLEAR_GL_ERRORS();
+		OpenGL::ClearOpenGlErrors();
 		glGenBuffers(1, &this->ctx[1].Reference);
 
 		// set the buffer we just got
