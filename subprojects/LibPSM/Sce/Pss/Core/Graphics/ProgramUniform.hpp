@@ -18,7 +18,7 @@ namespace Sce::Pss::Core::Graphics {
 		int Location = -1;
 		int Binding = -1;
 		int Stream = 0;
-		int Texture = -1;
+		int TextureId = -1;
 		std::shared_ptr<Vector4> Value = nullptr;
 
 		inline int ElemSize() {

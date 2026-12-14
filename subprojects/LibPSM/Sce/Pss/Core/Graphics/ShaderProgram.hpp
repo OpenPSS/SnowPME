@@ -11,6 +11,7 @@
 #include <Sce/Pss/Core/PsmObject.hpp>
 
 #define MAX_TEXUINTS 8
+#define MAX_TEXUINTS_BITS (1 << MAX_TEXUINTS - 1)
 
 namespace Sce::Pss::Core::Graphics {
 

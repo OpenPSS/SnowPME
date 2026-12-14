@@ -184,14 +184,14 @@ namespace Sce::Pss::Core::Graphics {
 
 					// should be = 'attributeCount' after a whole lot of (seemingly) useless math, see IDA project; ParseParams?? 
 					Uniforms[i].Stream = 0;
-					Uniforms[i].Texture = -1;
+					Uniforms[i].TextureId = -1;
 
 					// handle texture
 					if (entry->Uniforms[i].Type >= ShaderUniformType::Sampler2D) {
 						if (entry->Uniforms[i].TypeName.starts_with("TEXUNIT")) {
-							Uniforms[i].Texture = entry->Uniforms[i].TypeName[std::string("TEXUNIT").size()] - '0';
-							if (Uniforms[i].Texture >= MAX_TEXUINTS) {
-								Uniforms[i].Texture = -1;
+							Uniforms[i].TextureId = entry->Uniforms[i].TypeName[std::string("TEXUNIT").size()] - '0';
+							if (Uniforms[i].TextureId >= MAX_TEXUINTS) {
+								Uniforms[i].TextureId = -1;
 							}
 						}
 					}
@@ -210,7 +210,7 @@ namespace Sce::Pss::Core::Graphics {
 					Logger::Debug("Uniforms[" + Format::Hex(i) + "].Type // " + Format::Hex((int)Uniforms[i].Type));
 					Logger::Debug("Uniforms[" + Format::Hex(i) + "].Size // " + Format::Hex(Uniforms[i].Size));
 					Logger::Debug("Uniforms[" + Format::Hex(i) + "].Stream // " + Format::Hex(Uniforms[i].Stream));
-					Logger::Debug("Uniforms[" + Format::Hex(i) + "].Texture // " + Format::Hex(Uniforms[i].Texture));
+					Logger::Debug("Uniforms[" + Format::Hex(i) + "].Texture // " + Format::Hex(Uniforms[i].TextureId));
 					Logger::Debug("Uniforms[" + Format::Hex(i) + "].Location // " + Format::Hex(Uniforms[i].Location));
 				}
 				else if(entry->Uniforms[i].Type == Uniforms[i].Type || Uniforms[i].ESize == entry->Uniforms[i].Size) {
@@ -233,7 +233,7 @@ namespace Sce::Pss::Core::Graphics {
 
 					// should be = 'attributeCount' after a whole lot of (seemingly) useless math, see IDA project; ParseParams?? 
 					Attributes[i].Stream = 0;
-					Attributes[i].Texture = -1;
+					Attributes[i].TextureId = -1;
 					Attributes[i].Location = -1;
 
 					Logger::Debug("Attributes[" + Format::Hex(i) + "].Index // " + Format::Hex(Attributes[i].Index));
@@ -244,7 +244,7 @@ namespace Sce::Pss::Core::Graphics {
 					Logger::Debug("Attributes[" + Format::Hex(i) + "].Type // " + Format::Hex((int)Attributes[i].Type));
 					Logger::Debug("Attributes[" + Format::Hex(i) + "].Size // " + Format::Hex(Attributes[i].Size));
 					Logger::Debug("Attributes[" + Format::Hex(i) + "].Stream // " + Format::Hex(Attributes[i].Stream));
-					Logger::Debug("Attributes[" + Format::Hex(i) + "].Texture // " + Format::Hex(Attributes[i].Texture));
+					Logger::Debug("Attributes[" + Format::Hex(i) + "].Texture // " + Format::Hex(Attributes[i].TextureId));
 					Logger::Debug("Attributes[" + Format::Hex(i) + "].Location // " + Format::Hex(Attributes[i].Location));
 				}
 			}
@@ -391,9 +391,55 @@ namespace Sce::Pss::Core::Graphics {
 
 	int ShaderProgram::CheckSamplers()
 	{
-		Logger::Todo("CheckSamplers is unimplemented, but we're returning true anyway, to see how far we get.");
-		return 1;
+		if (this->Uniforms.size() > 0) {
+			for (int i = 0, numBaiscSamplers = 0, uniformIndex = 0; i < this->Uniforms.size(); i++, uniformIndex++) {
+				// move all complex sampler types to the end of the array.
+				if (this->Uniforms[i].Type < ShaderUniformType::Sampler2D) {
+					if (i >= ++numBaiscSamplers) {
+						ProgramUniform uniform = this->Uniforms[uniformIndex];
 
+						for (int numUniToMove = i - numBaiscSamplers + 1; numUniToMove != 0; numUniToMove--) {
+							Uniforms[uniformIndex--] = Uniforms[uniformIndex - 1];
+						}
+						this->Uniforms[numBaiscSamplers + i] = uniform;
+					}
+
+				}
+			}
+
+		}
+
+		int texBitfeild = 0;
+		for (int i = 0; i < this->Uniforms.size(); i++) {
+			if (this->Uniforms[i].Type >= ShaderUniformType::Sampler2D) {
+				texBitfeild |= 1 << this->Uniforms[i].TextureId;
+			}
+		}
+
+		ShaderProgram* prev = OpenGL::SetShaderProgram(this);
+		for (int i = 0; i < this->Uniforms.size(); i++) {
+			this->Uniforms[i].Index = i; // correct index 
+
+			if (this->Uniforms[i].Type >= ShaderUniformType::Sampler2D) {
+				this->Uniforms[i].Flags |= 0x8000;
+
+				if (this->Uniforms[i].TextureId < 0) {
+
+					if (texBitfeild & MAX_TEXUINTS_BITS) {
+						this->Uniforms[i].TextureId = MAX_TEXUINTS;
+						texBitfeild |= 1 << MAX_TEXUINTS;
+					}
+				}
+
+				if (this->Uniforms[i].TextureId >= 0 && this->Uniforms[i].Location >= 0) {
+					glUniform1iv(this->Uniforms[i].Location, 1, &this->Uniforms[i].TextureId);
+				}
+			}
+
+		}
+		OpenGL::SetShaderProgram(prev);
+	
+		return 1;
 	}
 
 	int ShaderProgram::CheckConstants(ShaderProgramOption* option)
@@ -783,7 +829,7 @@ namespace Sce::Pss::Core::Graphics {
 
 	int ShaderProgram::GetUniformTexture(int index) const
 	{
-		return this->Uniforms[this->Uniforms[index].Index].Texture;
+		return this->Uniforms[this->Uniforms[index].Index].TextureId;
 	}
 
 	int ShaderProgram::GetUniformSize(int index) const
