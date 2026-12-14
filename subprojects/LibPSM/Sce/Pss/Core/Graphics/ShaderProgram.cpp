@@ -304,9 +304,9 @@ namespace Sce::Pss::Core::Graphics {
 		// copy opengl info into all attributes and uniforms
 		// 
 
-		int nameLen;
-		int size;
-		char name[0x100];
+		int nameLen = 0;
+		int size = 0;
+		char name[0x100] = { 0 };
 		GLenum type = 0;
 
 		// uniforms ...
