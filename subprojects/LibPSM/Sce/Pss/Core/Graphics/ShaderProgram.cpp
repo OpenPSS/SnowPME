@@ -4,7 +4,6 @@
 #include <Sce/Pss/Core/Graphics/OpenGL.hpp>
 #include <Sce/Pss/Core/Io/IoCall.hpp>
 #include <Sce/Pss/Core/Memory/HeapAllocator.hpp>
-#include <Sce/Pss/Core/Graphics/GlError.hpp>
 #include <Sce/Pss/Core/Graphics/GraphicsContext.hpp>
 
 #include <Sce/Pss/Core/Error.hpp>

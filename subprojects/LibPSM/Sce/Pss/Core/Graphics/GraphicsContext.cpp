@@ -1064,7 +1064,7 @@ namespace Sce::Pss::Core::Graphics {
 		glGetFloatv(GL_ALIASED_LINE_WIDTH_RANGE, &this->capsState.MinAliasedLineWidth);
 		glGetFloatv(GL_ALIASED_POINT_SIZE_RANGE, &this->capsState.MinAliasedPointSize);
 
-		CLEAR_GL_ERRORS();
+		OpenGL::ClearOpenGlErrors();
 
 		char* glVendor = (char*)glGetString(GL_VENDOR);
 		char* glRenderer = (char*)glGetString(GL_RENDERER);
