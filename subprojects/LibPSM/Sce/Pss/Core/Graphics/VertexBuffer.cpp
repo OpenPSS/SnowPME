@@ -766,6 +766,7 @@ namespace Sce::Pss::Core::Graphics {
 
 				VertexBuffer* prev = OpenGL::SetVertexBuffer(nullptr);
 				glGenBuffers(1, &this->ctx[this->ctxCount + 1].Reference);
+				glBindBuffer(GL_ARRAY_BUFFER, this->ctx[this->ctxCount + 1].Reference);
 				if (this->ctx[0].BufferSize > 0) {
 					glBufferData(GL_ARRAY_BUFFER, this->ctx[0].BufferSize, 0, GL_STATIC_DRAW);
 				}
