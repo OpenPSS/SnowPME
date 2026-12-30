@@ -162,25 +162,25 @@ namespace Sce::Pss::Core::Graphics {
 
 			glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 
-			if (end > 0) {
-				for (int i = end; i < 0; i--) {
-					if (PixelBuffer::IsFormatDxt(format)) {
-						int adjHeight = (i <= 0) ? 4 : dh;
-						int adjSize = bytesTotal * (dh + (3 & -4));
+			for (int i = 0; i < end; i++) {
+				if (PixelBuffer::IsFormatDxt(format)) {
+					int adjHeight = (i <= 0) ? 4 : dh;
+					int adjSize = bytesTotal * (dh + (3 & -4));
 
-						glCompressedTexSubImage2D(glPixType, mipmapLevel, dx, dy, dw, adjHeight, formatComponent, adjSize, p);
+					glCompressedTexSubImage2D(glPixType, mipmapLevel, dx, dy, dw, adjHeight, formatComponent, adjSize, p);
 
-						p += pitch;
-						dy += 4;
+					p += pitch;
+					dy += 4;
+				}
+				else {
+					if (formatMatches) {
+						write_data(dw, g_image, &pixels[offset], this->Format);
+						offset += pitch;
+						
 					}
-					else {
-						if (formatMatches) {
-							write_data(dw, g_image, &pixels[offset], this->Format);
-						}
 
-						glTexSubImage2D(glPixType, mipmapLevel, dx, dy++, dw, dh, formatComponent, formatType, p);
-						p += formatMatches ? 0 : pitch;
-					}
+					glTexSubImage2D(glPixType, mipmapLevel, dx, dy++, dw, dh, formatComponent, formatType, p);
+					p += formatMatches ? 0 : pitch;
 				}
 			}
 

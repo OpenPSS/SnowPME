@@ -527,20 +527,23 @@ namespace Sce::Pss::Core::Graphics {
 			Logger::Debug("notifyFlag & GraphicsUpdate::Texture");
 
 			OpenGL::SetTexture(this->textures[0]);
-			for (int slot = 1; slot < 8; slot++) {
-				Texture* tex = this->textures[slot];
-				glActiveTexture(slot + GL_TEXTURE0);
-				GLenum glTextureType = GL_TEXTURE_2D;
-				GLenum glHandle = GL_NONE;
+			if (notifyFlag < GraphicsUpdate::None) {
+				for (int slot = 1; slot < 8; slot++) {
+					Texture* tex = this->textures[slot];
+					glActiveTexture(slot + GL_TEXTURE0);
+					GLenum glTextureType = GL_TEXTURE_2D;
+					GLenum glHandle = GL_NONE;
 
-				if (tex != nullptr) {
-					glTextureType = tex->GLPixelBufferType();
-					glHandle = tex->GLHandle;
+					if (tex != nullptr) {
+						glTextureType = tex->GLPixelBufferType();
+						glHandle = tex->GLHandle;
+					}
+
+					glBindTexture(glTextureType, glHandle);
 				}
-				
-				glBindTexture(glTextureType, glHandle);
+				glActiveTexture(GL_TEXTURE0);
 			}
-			glActiveTexture(GL_TEXTURE0);
+
 		}
 
 		// check notifyFlag is FrameBuffer
